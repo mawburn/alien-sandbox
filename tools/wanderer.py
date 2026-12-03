@@ -10,7 +10,7 @@
 ALIEN lists every command it receives (log and console mode), so this sends almost nothing:
 one list_locations and one set_parameters when something changes, no calls in between.
 - Bouncing Pebble (pebble.py): the small 'Pebble' source bounces off rocks; its 'Pebble push'
-  layer goes with it. A few get_time_info calls between bounces, timed by the distance to the next rock.
+  layer goes with it, spinning and breathing (6 s drawing in, 3 s spitting out). A few get_time_info calls between bounces, timed by the distance to the next rock.
 The Drifter does not bounce (that was world_driver.py; don't run both). The tornado was removed 2026-12-02.
 
 Usage: python wanderer.py        stop: create 'wanderer.stop' next to this script
@@ -124,6 +124,10 @@ def main():
                 except Exception as e2:
                     log(f"reconnect failed: {e2!r}")
         time.sleep(max(0.2, min(POLL_S, pebble_due - time.time())))
+    try:
+        pebble.breathe(alien, time.time(), inhale=True)                                    # leave it inhaling
+    except Exception as e:
+        log(f"could not reset the pebble breathing: {e!r}")
     try:
         alien.call("set_parameters", {"changes": spring_changes(locations(alien), True)})   # leave the spring on
     except Exception as e:

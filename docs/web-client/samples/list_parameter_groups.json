@@ -1,0 +1,96 @@
+{
+ "location": 0,
+ "location_type": "base",
+ "groups": [
+  {
+   "name": "General",
+   "parameters": 1
+  },
+  {
+   "name": "Visualization",
+   "parameters": 9
+  },
+  {
+   "name": "Guided energy supply",
+   "parameters": 7
+  },
+  {
+   "name": "Physics: Motion",
+   "parameters": 6
+  },
+  {
+   "name": "Physics: Thresholds",
+   "parameters": 5
+  },
+  {
+   "name": "Radiation",
+   "parameters": 7
+  },
+  {
+   "name": "Cell life cycle",
+   "parameters": 6
+  },
+  {
+   "name": "Cell construction",
+   "parameters": 1
+  },
+  {
+   "name": "Mutations",
+   "parameters": 1
+  },
+  {
+   "name": "Meta-mutations: Properties",
+   "parameters": 5
+  },
+  {
+   "name": "Meta-mutations: Cell identity",
+   "parameters": 5
+  },
+  {
+   "name": "Meta-mutations: Gene structure",
+   "parameters": 8
+  },
+  {
+   "name": "Meta-mutations: Genome structure",
+   "parameters": 4
+  },
+  {
+   "name": "Cell type: Attacker",
+   "parameters": 6
+  },
+  {
+   "name": "Cell type: Digestor",
+   "parameters": 2
+  },
+  {
+   "name": "Cell type: Defender",
+   "parameters": 2
+  },
+  {
+   "name": "Cell type: Injector",
+   "parameters": 2
+  },
+  {
+   "name": "Cell type: Muscle",
+   "parameters": 4
+  },
+  {
+   "name": "Cell type: Sensor",
+   "parameters": 1
+  },
+  {
+   "name": "Cell type: Reconnector",
+   "parameters": 1
+  },
+  {
+   "name": "Cell type: Detonator",
+   "parameters": 2
+  },
+  {
+   "name": "Object color transition rules",
+   "parameters": 1,
+   "expert_settings_enabled": false,
+   "description": "If activated, rules can be defined that let the customization color of cells and free cells change over time."
+  }
+ ]
+}

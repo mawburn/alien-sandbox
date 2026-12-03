@@ -1,0 +1,15 @@
+{
+ "group": "Radiation",
+ "location": 1,
+ "location_type": "radiation_source",
+ "parameters": [
+  {
+   "path": "Radiation.Radiation angle",
+   "type": "number",
+   "value": 0,
+   "enabled": false,
+   "min": -180,
+   "max": 180
+  }
+ ]
+}

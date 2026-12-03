@@ -1,0 +1,512 @@
+{
+ "id": "18595422373",
+ "pos": [
+  0,
+  0
+ ],
+ "vel": [
+  0,
+  0
+ ],
+ "stiffness": 1,
+ "color": 0,
+ "isStatic": false,
+ "sticky": false,
+ "connections": [
+  {
+   "objectId": "0",
+   "distance": 0,
+   "angleFromPrevious": 0
+  }
+ ],
+ "type": {
+  "oneOf": {
+   "solid": {
+    "energy": 100
+   },
+   "fluid": {
+    "energy": 100,
+    "glow": 0
+   },
+   "freeCell": {
+    "energy": 100,
+    "age": 0
+   },
+   "cell": {
+    "usableEnergy": 100,
+    "rawEnergy": 0,
+    "frontAngle": null,
+    "age": 0,
+    "cellState": 0,
+    "activationTime": 0,
+    "nodeIndex": 0,
+    "concatenationIndex": 0,
+    "branchIndex": 0,
+    "geneIndex": 0,
+    "constructionId": 0,
+    "headUpdateId": 0,
+    "headCell": false,
+    "creatureId": "0",
+    "event": 0,
+    "eventCounter": 0,
+    "highlightIntensity": 0,
+    "eventPos": [
+     0,
+     0
+    ],
+    "lastUpdate": 0,
+    "cellType": {
+     "oneOf": {
+      "base": {},
+      "depot": {
+       "storageLimit": 200,
+       "storedUsableEnergy": 0
+      },
+      "sensor": {
+       "autoTrigger": true,
+       "tagForAttackers": true,
+       "minRange": 0,
+       "maxRange": 255,
+       "mode": {
+        "oneOf": {
+         "detectEnergy": {
+          "minDensity": 0.05
+         },
+         "detectSolid": {},
+         "detectFreeCell": {
+          "minDensity": 0.05,
+          "restrictToColors": 1023
+         },
+         "detectCreature": {
+          "minNumCells": null,
+          "maxNumCells": null,
+          "restrictToColors": 1023,
+          "restrictToLineage": 0
+         }
+        }
+       },
+       "lastMatch": {
+        "creatureIdPart": 0,
+        "pos": [
+         0,
+         0
+        ]
+       }
+      },
+      "generator": {
+       "additive": false,
+       "numPulses": 0,
+       "minValue": -1,
+       "maxValue": 1,
+       "timeOffset": 0,
+       "mode": {
+        "oneOf": {
+         "squareSignal": {
+          "period": 100
+         },
+         "sawtoothSignal": {
+          "period": 100
+         }
+        }
+       }
+      },
+      "attacker": {
+       "mode": {
+        "oneOf": {
+         "attackFreeCell": {
+          "restrictToColors": 1023
+         },
+         "attackCreature": {}
+        }
+       }
+      },
+      "injector": {
+       "geneIndex": 0
+      },
+      "muscle": {
+       "lastMovementX": 0,
+       "lastMovementY": 0,
+       "mode": {
+        "oneOf": {
+         "autoBending": {
+          "maxAngleDeviation": 0.2,
+          "forwardBackwardRatio": 0.8,
+          "initialAngle": null,
+          "forward": true
+         },
+         "manualBending": {
+          "maxAngleDeviation": 0.2,
+          "forwardBackwardRatio": 0.8,
+          "initialAngle": null,
+          "lastAngleDelta": 0
+         },
+         "angleBending": {
+          "maxAngleDeviation": 0.2,
+          "attractionRepulsionRatio": 0.8,
+          "initialAngle": null
+         },
+         "autoCrawling": {
+          "maxDistanceDeviation": 0.8,
+          "forwardBackwardRatio": 0.8,
+          "initialDistance": null,
+          "lastActualDistance": 0,
+          "forward": true
+         },
+         "manualCrawling": {
+          "maxDistanceDeviation": 0.8,
+          "forwardBackwardRatio": 0.8,
+          "initialDistance": null,
+          "lastActualDistance": 0,
+          "lastDistanceDelta": 0
+         },
+         "directMovement": {}
+        }
+       }
+      },
+      "defender": {
+       "mode": 0
+      },
+      "reconnector": {
+       "mode": {
+        "oneOf": {
+         "reconnectSolid": {},
+         "reconnectFreeCell": {
+          "restrictToColors": 1023
+         },
+         "reconnectCreature": {
+          "minNumCells": null,
+          "maxNumCells": null,
+          "restrictToColors": 1023,
+          "restrictToLineage": 0
+         }
+        }
+       }
+      },
+      "detonator": {
+       "state": 0,
+       "countdown": 60
+      },
+      "digestor": {
+       "rawEnergyConductivity": 0.5
+      },
+      "memory": {
+       "channelBitMask": 65535,
+       "mode": {
+        "oneOf": {
+         "signalDelay": {
+          "delay": 10,
+          "numSignalEntriesInitialized": 0,
+          "ringBufferIndex": 0
+         },
+         "signalRecorder": {
+          "readOnly": true,
+          "state": 0,
+          "numWrittenSignalEntries": 0,
+          "numReadSignalEntries": 0
+         },
+         "signalStorage": {
+          "readOnly": true
+         },
+         "signalIntegrator": {
+          "newSignalWeight": 0.5
+         }
+        }
+       },
+       "signalEntries": [
+        {
+         "channels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      "communicator": {
+       "mode": {
+        "oneOf": {
+         "sender": {
+          "range": 15,
+          "oneway": true
+         },
+         "receiver": {
+          "restrictToColors": 1023,
+          "restrictToLineage": 0
+         }
+        }
+       }
+      },
+      "void": {}
+     }
+    },
+    "constructor": {
+     "autoTriggerInterval": 100,
+     "constructionAngle": 0,
+     "geneIndex": 0,
+     "lastConstructedCellId": null,
+     "currentOffspring": 0,
+     "provideEnergy": 0,
+     "reservedEnergy": 0,
+     "separation": false,
+     "numBranches": 1,
+     "numConcatenations": 1
+    },
+    "neuralActivity": {
+     "signals": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "memory": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "neuralNetwork": {
+     "weights": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "biases": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "activationFunctions": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "connectionWeights": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

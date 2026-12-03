@@ -1,0 +1,9 @@
+{
+ "time_step": 42448154,
+ "real_time": "01:00:13:16.228",
+ "running": true,
+ "tps": 400,
+ "speed_limit_tps": null,
+ "undoable_time_steps": 0,
+ "flashback_exists": true
+}

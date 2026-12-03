@@ -1,0 +1,187 @@
+{
+ "found": 13,
+ "results": [
+  {
+   "id": "18583802333",
+   "position": [
+    3911.7842,
+    2865.4043
+   ],
+   "distance": 0.13642307,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.388996,
+   "cell_type": "muscle",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18584968174",
+   "position": [
+    3910.878,
+    2865.828
+   ],
+   "distance": 0.8884112,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.391872,
+   "cell_type": "digestor",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18583250693",
+   "position": [
+    3912.6042,
+    2864.832
+   ],
+   "distance": 1.1045579,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.388996,
+   "cell_type": "attacker",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18585746875",
+   "position": [
+    3909.924,
+    2866.1196
+   ],
+   "distance": 1.8742025,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.405197,
+   "cell_type": "attacker",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18582071109",
+   "position": [
+    3913.3582,
+    2864.176
+   ],
+   "distance": 2.0944328,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 197.68118,
+   "cell_type": "digestor",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18585941803",
+   "position": [
+    3908.9282,
+    2866.195
+   ],
+   "distance": 2.838318,
+   "kind": "cell",
+   "color": 5,
+   "connections": 1,
+   "energy": 63.405197,
+   "cell_type": "sensor",
+   "creature_id": "18582071099"
+  },
+  {
+   "id": "18592201081",
+   "position": [
+    3914.0144,
+    2863.4216
+   ],
+   "distance": 3.075077,
+   "kind": "cell",
+   "color": 5,
+   "connections": 1,
+   "energy": 100,
+   "cell_type": "digestor",
+   "creature_id": "18592201076"
+  },
+  {
+   "id": "18569707522",
+   "position": [
+    3912.9353,
+    2872.3677
+   ],
+   "distance": 7.0987277,
+   "kind": "cell",
+   "color": 5,
+   "connections": 1,
+   "energy": 63.858032,
+   "cell_type": "sensor",
+   "creature_id": "18567206490"
+  },
+  {
+   "id": "18569437837",
+   "position": [
+    3912.9448,
+    2873.37
+   ],
+   "distance": 8.088133,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.858032,
+   "cell_type": "attacker",
+   "creature_id": "18567206490"
+  },
+  {
+   "id": "18569168380",
+   "position": [
+    3912.9749,
+    2874.3726
+   ],
+   "distance": 9.08338,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.853745,
+   "cell_type": "digestor",
+   "creature_id": "18567206490"
+  },
+  {
+   "id": "18568561664",
+   "position": [
+    3913.0676,
+    2875.3718
+   ],
+   "distance": 10.085631,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.853745,
+   "cell_type": "muscle",
+   "creature_id": "18567206490"
+  },
+  {
+   "id": "18568053506",
+   "position": [
+    3913.1516,
+    2876.3667
+   ],
+   "distance": 11.082572,
+   "kind": "cell",
+   "color": 5,
+   "connections": 2,
+   "energy": 63.851112,
+   "cell_type": "attacker",
+   "creature_id": "18567206490"
+  },
+  {
+   "id": "18582150763",
+   "position": [
+    3923.4778,
+    2863.8662
+   ],
+   "distance": 11.926151,
+   "kind": "cell",
+   "color": 5,
+   "connections": 1,
+   "energy": 157.72322,
+   "cell_type": "digestor",
+   "creature_id": "18582150748"
+  }
+ ]
+}

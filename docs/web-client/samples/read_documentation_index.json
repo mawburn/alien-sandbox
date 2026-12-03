@@ -1,0 +1,89 @@
+{
+ "chapters": [
+  {
+   "chapter": "getting-started.md",
+   "title": "Getting started",
+   "part": "Start here"
+  },
+  {
+   "chapter": "user-interface.md",
+   "title": "The user interface",
+   "part": "Start here"
+  },
+  {
+   "chapter": "ai-agents.md",
+   "title": "AI agents",
+   "part": "Start here"
+  },
+  {
+   "chapter": "sandbox.md",
+   "title": "Sandbox and editing",
+   "part": "Explore"
+  },
+  {
+   "chapter": "how-life-works.md",
+   "title": "How life works",
+   "part": "Explore"
+  },
+  {
+   "chapter": "first-creature.md",
+   "title": "Your first creature",
+   "part": "Explore"
+  },
+  {
+   "chapter": "evolution.md",
+   "title": "Evolution experiments",
+   "part": "Explore"
+  },
+  {
+   "chapter": "generative-art.md",
+   "title": "Generative art",
+   "part": "Explore"
+  },
+  {
+   "chapter": "cell-types.md",
+   "title": "Cell types",
+   "part": "Reference"
+  },
+  {
+   "chapter": "genomes.md",
+   "title": "Genomes and construction",
+   "part": "Reference"
+  },
+  {
+   "chapter": "neural-networks.md",
+   "title": "Neural networks and signals",
+   "part": "Reference"
+  },
+  {
+   "chapter": "energy.md",
+   "title": "Energy",
+   "part": "Reference"
+  },
+  {
+   "chapter": "simulation-parameters.md",
+   "title": "Simulation parameters",
+   "part": "Reference"
+  },
+  {
+   "chapter": "files.md",
+   "title": "Files and command line",
+   "part": "Reference"
+  },
+  {
+   "chapter": "keyboard-and-mouse.md",
+   "title": "Keyboard and mouse",
+   "part": "Reference"
+  },
+  {
+   "chapter": "troubleshooting.md",
+   "title": "Troubleshooting",
+   "part": "Reference"
+  },
+  {
+   "chapter": "glossary.md",
+   "title": "Glossary",
+   "part": "Reference"
+  }
+ ]
+}
