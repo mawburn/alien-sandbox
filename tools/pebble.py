@@ -6,6 +6,10 @@ asks ALIEN for the time step now and then (waiting less the closer the rock gets
 hit is due it reflects the velocity (with a little random scatter) on both and puts the push
 layer back on top of the source. Between bounces that is a handful of get_time_info calls.
 
+Breathing: the push layer spins things around the Pebble and alternates between drawing them in
+(INHALE_S, spiral drift IN_DRIFT) and spitting them out (EXHALE_S, OUT_DRIFT): one set_parameters
+per switch. The layer is clockwise, where a positive drift pulls inward. Stopping leaves it inhaling.
+
 Used by wanderer.py (call Pebble.tick from its loop). Rock shapes come from drifter.Rocks.
 """
 import math
@@ -14,12 +18,14 @@ import random
 from rocks import W, H
 
 NAME, PUSH = "Pebble", "Pebble push"
-RADIUS = 22.5          # disc of the source
+RADIUS = 11.25         # disc of the source
 SCATTER_DEG = 20       # random change of direction on each bounce
 LOOK_AHEAD = 2500      # how far along the path to look for the next rock
 MARCH = 4              # step size of that search
 LEAD_S = 0.6           # bounce when the hit is less than this far away (real time)
 MAX_WAIT_S = 60
+IN_DRIFT, OUT_DRIFT = 85, -85     # clockwise radial: + pulls inward, - pushes out; near 90 = little spin
+INHALE_S, EXHALE_S = 6, 3
 
 
 class Pebble:
@@ -27,6 +33,8 @@ class Pebble:
         self.rocks, self.log = rocks, log
         self.base = self.v = self.step0 = self.target = None
         self.due = 0.0           # wall-clock time of the next check
+        self.push_loc = None
+        self.inhaling, self.breath_due = True, 0.0
 
     # --- path -----------------------------------------------------------------------------
     def _plan(self):
@@ -52,6 +60,7 @@ class Pebble:
 
     def _sync(self, alien, locs, step):
         lead = locs[NAME]
+        self.push_loc = locs[PUSH]["location"] if PUSH in locs else None
         self.base, self.v, self.step0 = list(lead["position"]), list(lead["velocity"]), step
         self._plan()
 
@@ -84,8 +93,23 @@ class Pebble:
         self._sync(alien, locs, step)
 
     # --- called from the main loop ---------------------------------------------------------
+    def breathe(self, alien, now, inhale=None):
+        if self.push_loc is None:
+            return
+        self.inhaling = (not self.inhaling) if inhale is None else inhale
+        alien.call("set_parameters", {"changes": [{"path": "Force field.Field type.Radial.Drift angle",
+                                                   "location": self.push_loc,
+                                                   "value": IN_DRIFT if self.inhaling else OUT_DRIFT}]})
+        self.breath_due = now + (INHALE_S if self.inhaling else EXHALE_S)
+
     def tick(self, alien, now):
         """Does whatever is due; returns the wall-clock time it wants to be called again."""
+        if self.push_loc is not None and now >= self.breath_due:
+            self.breathe(alien, now)
+        due = self._move(alien, now)
+        return min(due, self.breath_due) if self.push_loc is not None else due
+
+    def _move(self, alien, now):
         if now < self.due:
             return self.due
         t = alien.call("get_time_info")
