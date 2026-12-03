@@ -1,7 +1,8 @@
-# ALIEN world tools
+# alien-sandbox
 
-Worlds, genomes and helper scripts for the ALIEN artificial-life simulator, driven
-through its MCP server at `http://127.0.0.1:8765/mcp`.
+A sandbox for the [ALIEN](https://github.com/chrxh/alien) artificial-life simulator:
+worlds, weather, genomes and a live dashboard, driven through ALIEN's MCP server at
+`http://127.0.0.1:8765/mcp`.
 
 ## Layout
 
@@ -44,3 +45,7 @@ Background scripts log to `<name>.log` next to themselves and stop when you crea
 | `streams.py`, `streams_sync.py` | stream force-field layers |
 | `world_driver.py` | merged tornado + drifter driver (obsolete, tornado removed) |
 | `tornado.py`, `drifter.py`, `storm_pulse.py`, `comet_driver.py`, `pond_beacon.py` | retired drivers, kept for reference |
+
+## License
+
+MIT, see [LICENSE](LICENSE). ALIEN itself is a separate project under its own license.
