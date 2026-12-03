@@ -9,7 +9,9 @@
 
 ALIEN lists every command it receives (log and console mode), so this sends almost nothing:
 one list_locations and one set_parameters when something changes, no calls in between.
-No rock bouncing (that was world_driver.py; don't run both). The tornado was removed 2026-12-02.
+- Bouncing Pebble (pebble.py): the small 'Pebble' source bounces off rocks; its 'Pebble push'
+  layer goes with it. A few get_time_info calls between bounces, timed by the distance to the next rock.
+The Drifter does not bounce (that was world_driver.py; don't run both). The tornado was removed 2026-12-02.
 
 Usage: python wanderer.py        stop: create 'wanderer.stop' next to this script
 """
@@ -21,6 +23,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from alien_mcp import AlienMCP
+from drifter import Rocks
+from pebble import Pebble
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STOP_FILE = os.path.join(HERE, "wanderer.stop")
@@ -78,6 +82,8 @@ def spring_changes(locs, on):
 def main():
     alien = AlienMCP()
     log("started")
+    pebble = Pebble(Rocks(), log)
+    pebble_due = 0.0
     alien.call("set_parameters", {"changes": spring_changes(locations(alien), True)})
     turn_due = time.time() + random.uniform(MIN_WAIT_S, MAX_WAIT_S)
     spring_on, spring_due = True, time.time() + random.uniform(SPRING_MIN_S, SPRING_MAX_S)
@@ -106,7 +112,18 @@ def main():
                     alien = AlienMCP()
                 except Exception as e2:
                     log(f"reconnect failed: {e2!r}")
-        time.sleep(POLL_S)
+        if now >= pebble_due:
+            try:
+                pebble_due = pebble.tick(alien, now)
+            except Exception as e:
+                log(f"pebble error: {e!r}; retry in 30 s")
+                pebble.target, pebble.due = None, now + 30
+                pebble_due = now + 30
+                try:
+                    alien = AlienMCP()
+                except Exception as e2:
+                    log(f"reconnect failed: {e2!r}")
+        time.sleep(max(0.2, min(POLL_S, pebble_due - time.time())))
     try:
         alien.call("set_parameters", {"changes": spring_changes(locations(alien), True)})   # leave the spring on
     except Exception as e:
