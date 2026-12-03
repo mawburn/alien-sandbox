@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stone Pond</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05090b; --bg-2: #08100f;
+    --glass: rgba(16, 24, 27, 0.62); --glass-2: rgba(22, 32, 36, 0.7);
+    --line: rgba(190, 235, 230, 0.08); --line-2: rgba(190, 235, 230, 0.14); --grid: rgba(190, 235, 230, 0.06);
+    --text: #e9f1f0; --muted: #94a5a6; --faint: #5d6e70;
+    --glow: #5ce0cf;               /* UI accent: bioluminescence */
+    --glow-2: #8fb8ff;
+    --ok: #3fd18a; --bad: #ef6b5a;
+    /* categorical slots, fixed order (validated dark steps) */
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --bite: #ff5c7a;
+    --plant: #3fae6a;
+    --radius: 18px;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { margin: 0; color: var(--text); min-height: 100vh; font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- atmosphere ---------- */
+  .aurora { position: fixed; inset: -20vh -10vw; z-index: -2; pointer-events: none; filter: blur(60px); opacity: .9;
+    background:
+      radial-gradient(40vw 30vh at 12% 8%, rgba(92, 224, 207, 0.13), transparent 70%),
+      radial-gradient(36vw 30vh at 88% 4%, rgba(143, 184, 255, 0.10), transparent 70%),
+      radial-gradient(50vw 40vh at 60% 95%, rgba(63, 174, 106, 0.07), transparent 70%);
+    animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(3vw, 2vh, 0) rotate(3deg) scale(1.05); } }
+  .grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 0 28px 56px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+         background: linear-gradient(180deg, rgba(5, 9, 11, 0.85), rgba(5, 9, 11, 0.55)); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1480px; margin: 0 auto; padding: 12px 28px; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .logo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; position: relative;
+          background: radial-gradient(circle at 35% 30%, #1d4a46, #071413 70%); box-shadow: 0 0 0 1px rgba(92, 224, 207, 0.35), 0 0 24px rgba(92, 224, 207, 0.25); }
+  .logo::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(92, 224, 207, 0.25); animation: ripple 4s ease-out infinite; }
+  @keyframes ripple { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+  .brand h1 { margin: 0; font: 400 26px/1 var(--serif); letter-spacing: 0.005em; }
+  .brand h1 i { color: var(--glow); }
+  nav.tabs { display: flex; gap: 2px; margin-left: 8px; }
+  nav.tabs a { color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 99px; transition: color .2s, background .2s; }
+  nav.tabs a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .clock { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+  .clock .k { color: var(--faint); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; }
+  .clock .v { font: 500 14px/1.2 var(--mono); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+          background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); color: var(--muted); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); position: relative; }
+  .pill.ok { color: #bff3dc; border-color: rgba(63, 209, 138, 0.35); background: rgba(63, 209, 138, 0.08); }
+  .pill.ok .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .pill.ok .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ok); opacity: 0; animation: ping 2.4s ease-out infinite; }
+  .pill.bad { color: #ffc7bd; border-color: rgba(239, 107, 90, 0.4); background: rgba(239, 107, 90, 0.08); }
+  .pill.bad .dot { background: var(--bad); }
+  @keyframes ping { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2); opacity: 0; } }
+  @media (max-width: 1050px) { nav.tabs { display: none; } }
+  @media (max-width: 640px) { .clock .ck { display: none; } .top-in { padding: 10px 16px; } .wrap { padding: 0 16px 40px; } }
+
+  /* ---------- glass cards ---------- */
+  .card { position: relative; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+          box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.6); }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+          background: linear-gradient(160deg, rgba(92, 224, 207, 0.22), transparent 35%, transparent 70%, rgba(143, 184, 255, 0.12));
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  section { margin-top: 22px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h2 { margin: 0; font: 400 30px/1.05 var(--serif); letter-spacing: -0.005em; }
+  h2 i { color: var(--glow); }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 6px; max-width: 720px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--glow); font: 500 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.16em; margin-bottom: 10px; }
+  .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; opacity: .7; }
+
+  /* entrance */
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+  /* ---------- hero ---------- */
+  .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding: 34px 2px 20px; }
+  .intro .big { font: 400 clamp(40px, 6vw, 76px)/0.95 var(--serif); letter-spacing: -0.02em; margin: 0; }
+  .intro .big i { color: var(--glow); text-shadow: 0 0 40px rgba(92, 224, 207, 0.35); }
+  .intro .lede { color: var(--muted); max-width: 440px; font-size: 14px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 18px; }
+  @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } }
+
+  .scope { padding: 0; overflow: hidden; aspect-ratio: 1024 / 795; background: #000; }
+  .stage { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
+  .stage.drag { cursor: grabbing; }
+  .layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+  .layer.ease { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  .layer img.base { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.4s ease; user-select: none; -webkit-user-drag: none; }
+  .layer img.base.out { opacity: 0; }
+  .layer img.detail { position: absolute; opacity: 0; transition: opacity .5s ease; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .layer img.detail.on { opacity: 1; }
+  .layer svg.zones { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; }
+  .scope.nozones svg.zones { opacity: 0; }
+  .zones { --k: 1; }
+  .zones .zt { fill: #fff; font-family: var(--sans); font-weight: 600; font-size: calc(70px * var(--k)); paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: calc(14px * var(--k)); }
+  .zones .zs { fill: rgba(255, 255, 255, .75); font-family: var(--mono); font-weight: 500; font-size: calc(52px * var(--k)); paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: calc(12px * var(--k)); }
+  .scope.zoomed .zones .zf { fill-opacity: .1; }
+  .mapctl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  .mapctl button, .zonebtn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(8, 14, 16, .75); color: var(--text);
+    font: 500 16px var(--sans); cursor: pointer; backdrop-filter: blur(8px); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+  .mapctl button:hover, .zonebtn:hover { background: rgba(92, 224, 207, .15); border-color: rgba(92, 224, 207, .5); }
+  .zonebtn { position: absolute; left: 46px; top: 62px; width: auto; height: 28px; padding: 0 10px; font: 500 11px var(--mono); letter-spacing: .06em; z-index: 3; display: inline-flex; gap: 7px; }
+  .zonebtn i { width: 8px; height: 8px; border-radius: 2px; background: var(--s2); box-shadow: 0 0 8px var(--s2); }
+  .scope.nozones .zonebtn i { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+  .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font: 500 10.5px var(--mono); color: rgba(220, 245, 240, .55); letter-spacing: .08em; pointer-events: none; transition: opacity .6s; }
+  .scope .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.65)),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px); }
+  .scope .gridl { position: absolute; inset: 0; pointer-events: none; opacity: .25;
+    background-image: linear-gradient(rgba(92, 224, 207, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(92, 224, 207, 0.07) 1px, transparent 1px);
+    background-size: 10% 12.9%; }
+  .corner { position: absolute; width: 22px; height: 22px; border: 1.5px solid rgba(92, 224, 207, 0.7); pointer-events: none; }
+  .corner.tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; } .corner.tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; }
+  .corner.bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; } .corner.br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+  .hud { position: absolute; font: 500 11px/1.4 var(--mono); color: rgba(220, 245, 240, 0.85); letter-spacing: 0.06em; text-shadow: 0 1px 6px #000; pointer-events: none; }
+  .hud.tl { top: 22px; left: 46px; } .hud.tr { top: 22px; right: 46px; text-align: right; }
+  .hud.bl { bottom: 20px; left: 46px; } .hud.br { bottom: 18px; right: 46px; display: flex; align-items: center; gap: 10px; }
+  .hud .live { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+  .hud .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff5a4f; box-shadow: 0 0 8px #ff5a4f; animation: blink 1.6s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .ring { width: 26px; height: 26px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 2.5; }
+  .ring .bg { stroke: rgba(255, 255, 255, 0.15); } .ring .fg { stroke: var(--glow); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .scope .empty-shot { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font: 12px var(--mono); }
+
+  .side { display: grid; grid-template-rows: auto 1fr; gap: 18px; }
+  .lead .k { color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+  .lead .v { font: 300 clamp(48px, 5.4vw, 72px)/1 var(--sans); letter-spacing: -0.04em; margin: 10px 0 4px; }
+  .lead .row { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; }
+  .lead .spark { height: 96px; margin-top: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .tile { padding: 16px 16px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font: 500 26px/1.1 var(--sans); letter-spacing: -0.02em; margin-top: 6px; }
+  .tile .n { color: var(--faint); font-size: 11px; margin-top: 2px; }
+  .tile .spark { height: 64px; margin-top: 8px; }
+  .d { font: 500 11.5px var(--mono); padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.05); }
+  .d:empty { display: none; }
+  .up { color: var(--ok); background: rgba(63, 209, 138, 0.1); } .down { color: var(--bad); background: rgba(239, 107, 90, 0.1); } .flat { color: var(--faint); }
+  .spark { width: 100%; display: block; overflow: visible; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+
+  /* ratios strip */
+  .ratios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; margin-top: 18px; }
+  .ratio { padding: 18px 22px; border-left: 1px solid var(--line); }
+  .ratio:first-child { border-left: 0; }
+  .ratio .k { color: var(--faint); font: 500 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; }
+  .ratio .v { font: 400 34px/1.1 var(--serif); margin: 6px 0 2px; }
+  .ratio .v small { font: 400 13px var(--sans); color: var(--muted); margin-left: 4px; }
+  .ratio .n { color: var(--muted); font-size: 12px; }
+  .meter { height: 4px; background: rgba(255, 255, 255, 0.06); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--glow), var(--glow-2)); transition: width 1s ease; }
+  @media (max-width: 900px) { .ratios { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ratio:nth-child(3) { border-left: 0; } .ratio:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+  /* ---------- range picker ---------- */
+  .seg { display: inline-flex; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 99px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .seg button { background: transparent; color: var(--muted); border: 0; border-radius: 99px; padding: 5px 12px;
+                font: 500 12px var(--mono); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+  .seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .seg button.on { background: rgba(92, 224, 207, 0.14); color: #dffaf5; box-shadow: 0 0 0 1px rgba(92, 224, 207, 0.45) inset, 0 0 16px rgba(92, 224, 207, 0.15); }
+  .seg button:focus-visible, .fam:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .seg .sep { width: 1px; background: var(--line-2); margin: 5px 3px; }
+  .span { color: var(--faint); font: 11px var(--mono); margin-top: 8px; text-align: right; }
+
+  /* ---------- charts ---------- */
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  .chart { position: relative; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 10px; }
+  .chart .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .chart h3 { font-size: 13px; font-weight: 500; margin: 0; color: var(--muted); }
+  .chart .now { color: var(--text); font: 500 20px var(--sans); letter-spacing: -0.02em; }
+  .chart .now small { color: var(--faint); font: 400 11px var(--mono); margin-left: 6px; letter-spacing: 0; }
+  .chart svg { width: 100%; height: 170px; display: block; overflow: visible; margin-top: 8px; }
+  .chart.tall svg { height: 230px; }
+  .chart text { fill: var(--faint); font: 10px var(--mono); }
+  .chart text.dl { fill: var(--muted); font: 11px var(--sans); }
+  .chart path.ln { filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 55%, transparent)); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .tip { position: absolute; pointer-events: none; background: rgba(10, 16, 18, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--line-2);
+         border-radius: 10px; padding: 9px 11px; font-size: 12px; white-space: nowrap; display: none;
+         font-variant-numeric: tabular-nums; z-index: 5; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+  .tip b { font-weight: 600; }
+  .tip .r { display: flex; align-items: center; gap: 6px; }
+  .tip .w { color: var(--faint); margin-top: 5px; font: 10.5px var(--mono); }
+
+  /* ---------- diet ---------- */
+  .diet-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .diet-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dt { display: grid; grid-template-columns: 10px 1fr; gap: 4px 10px; align-items: center; padding: 14px 16px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); }
+  .dt .sw { width: 10px; height: 10px; box-shadow: 0 0 10px var(--c); background: var(--c); }
+  .dt .k { font-size: 13px; } .dt .n { color: var(--faint); font-size: 11.5px; }
+  .dt .v { grid-column: 1 / -1; font: 500 26px var(--sans); letter-spacing: -0.02em; margin-top: 6px; }
+  .dt .v small { display: block; font: 11px var(--mono); color: var(--faint); letter-spacing: 0; }
+  .bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 0 0 22px; }
+  .bar span { display: block; height: 100%; transition: width .8s ease; }
+
+  /* ---------- food web + hunting zones ---------- */
+  .web-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 18px; }
+  @media (max-width: 1000px) { .web-wrap { grid-template-columns: 1fr; } }
+  .panel { background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: relative; }
+  .panel h3 { margin: 0 0 4px; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--faint); }
+  .web svg { width: 100%; height: auto; display: block; }
+  .web .edge { fill: none; stroke-linecap: round; }
+  .web .flow { fill: none; stroke-linecap: round; stroke-dasharray: 2 14; animation: flow 1.6s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -32; } }
+  .web .node-l { fill: var(--text); font: 500 14px var(--sans); paint-order: stroke; stroke: #070c0e; stroke-width: 5px; stroke-linejoin: round; }
+  .web .node-v { fill: var(--muted); font: 500 12px var(--mono); paint-order: stroke; stroke: #070c0e; stroke-width: 5px; stroke-linejoin: round; }
+  .web .edge-l { fill: var(--faint); font: 500 10.5px var(--mono); paint-order: stroke; stroke: #070c0e; stroke-width: 4px; }
+  .web .halo { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes breathe { 50% { opacity: .35; transform: scale(1.12); } }
+  .zsum { display: flex; gap: 22px; margin: 10px 0 14px; flex-wrap: wrap; }
+  .zsum .v { font: 400 32px/1.05 var(--serif); } .zsum .n { color: var(--muted); font-size: 12px; }
+  .zlist { list-style: none; margin: 0; padding: 0; }
+  .zlist li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .zlist .nm { font-size: 13px; } .zlist .q { color: var(--faint); font: 11px var(--mono); }
+  .zlist .trk { grid-column: 1 / 2; height: 5px; background: rgba(255, 255, 255, .05); border-radius: 99px; overflow: hidden; display: flex; }
+  .zlist .trk i { display: block; height: 100%; }
+  .zlist button { grid-row: 1 / 3; grid-column: 2; background: rgba(92, 224, 207, .08); color: #cdf7f0; border: 1px solid rgba(92, 224, 207, .35); border-radius: 99px;
+    padding: 5px 12px; font: 500 11.5px var(--mono); cursor: pointer; }
+  .zlist button:hover { background: rgba(92, 224, 207, .18); }
+  .bite-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; margin-top: 18px; }
+  @media (max-width: 1000px) { .bite-wrap { grid-template-columns: 1fr; } }
+  .bitebars { width: 100%; height: 120px; display: block; margin-top: 6px; }
+  .bitebars .b { fill: var(--bite); } .bitebars .p { fill: var(--plant); opacity: .55; }
+  .bitebars text { fill: var(--faint); font: 10px var(--mono); }
+  .bkey { display: flex; gap: 14px; color: var(--muted); font: 11px var(--mono); margin-top: 6px; }
+  .bkey i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .blist .vic { color: var(--faint); font: 11px var(--mono); }
+  .layer svg.bitemap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .3s; }
+  .scope.nozones svg.bitemap { opacity: 0; }
+  .bitemap circle { fill: var(--bite); stroke: rgba(0,0,0,.6); stroke-width: calc(6px * var(--k, 1)); r: calc(30px * var(--k, 1)); }
+  .bitemap circle.own { fill: none; stroke: var(--bite); stroke-width: calc(10px * var(--k, 1)); }
+  details { margin-top: 18px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); list-style: none; display: inline-flex; gap: 8px; align-items: center; }
+  summary::before { content: "+"; font: 14px var(--mono); color: var(--glow); width: 12px; }
+  details[open] summary::before { content: "–"; }
+  summary:hover { color: var(--text); }
+  details p { margin: 10px 0 0; max-width: 820px; }
+
+  /* ---------- families ---------- */
+  .fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .fam { background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: 16px; padding: 16px; cursor: pointer; overflow: hidden;
+         transition: border-color .25s, transform .25s, background .25s, box-shadow .25s; position: relative; }
+  .fam:hover { border-color: var(--line-2); transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.7); }
+  .fam.sel { border-color: rgba(92, 224, 207, 0.55); background: rgba(92, 224, 207, 0.05); box-shadow: 0 0 0 1px rgba(92, 224, 207, 0.2), 0 0 40px -10px rgba(92, 224, 207, 0.35); }
+  .fam .t { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .fam .nm { font-weight: 500; font-size: 14px; }
+  .fam .id { color: var(--faint); font: 11px var(--mono); margin-left: 6px; }
+  .kind { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+          background: color-mix(in srgb, var(--k) 12%, transparent); color: color-mix(in srgb, var(--k) 55%, white);
+          border: 1px solid color-mix(in srgb, var(--k) 40%, transparent); }
+  .kind::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px var(--k); }
+  .glyph .gl { fill: #fff; font: 700 11px var(--sans); paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 2.5px; pointer-events: none; }
+  .glyph { display: block; width: 100%; height: 84px; margin: 8px 0 4px; overflow: visible; }
+  .glyph .cellc { transition: transform .4s; }
+  .fam:hover .glyph g.body { animation: swim 2.4s ease-in-out infinite; }
+  @keyframes swim { 50% { transform: translateX(6px); } }
+  .fam .mid { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: end; margin: 4px 0 10px; }
+  .fam .big { font: 500 26px/1.05 var(--sans); letter-spacing: -0.03em; }
+  .fam .big small { display: block; color: var(--faint); font: 11px var(--mono); letter-spacing: 0; }
+  .fam .spark { height: 36px; }
+  .fam .meta { color: var(--muted); font-size: 11.5px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .fam .meta span { padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+  .body { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .cell { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px 2px 6px; border-radius: 99px;
+          background: color-mix(in srgb, var(--ct, #777) 14%, #0b1112); border: 1px solid color-mix(in srgb, var(--ct, #777) 38%, transparent);
+          color: #dde5e4; white-space: nowrap; }
+  .cell i { width: 7px; height: 7px; border-radius: 50%; background: var(--ct, #777); box-shadow: 0 0 6px var(--ct); font-style: normal; }
+  .cell.diff { outline: 1.5px dashed #f2c14e; outline-offset: 1px; }
+  .cell.egg::after { content: "◆"; font-size: 8px; color: #f2c14e; margin-left: 2px; }
+  .empty { color: var(--faint); padding: 28px 0; text-align: center; font: 12px var(--mono); }
+  #fam-detail { margin-top: 16px; }
+  .det { background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(92, 224, 207, 0.35); border-radius: 18px; padding: 24px; display: grid;
+         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px 34px; animation: rise .5s cubic-bezier(.2, .7, .2, 1); }
+  @media (max-width: 1000px) { .det { grid-template-columns: 1fr; } }
+  .det h3 { margin: 0 0 10px; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--faint); }
+  .det .hd { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .det .hd .nm { font: 400 32px/1 var(--serif); }
+  .det .hd .eyebrow { display: flex; }
+  .det .hero-glyph { grid-column: 1 / -1; height: 160px; margin: -6px 0 -4px; }
+  .det .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; grid-column: 1 / -1; }
+  .fact { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .fact .k { color: var(--faint); font-size: 11px; }
+  .fact .v { font: 500 20px var(--sans); letter-spacing: -0.02em; }
+  .fact .n { color: var(--muted); font-size: 11.5px; }
+  .variant { margin-bottom: 12px; }
+  .variant .vl { color: var(--faint); font-size: 11.5px; margin-bottom: 2px; }
+  .hbar { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; font-size: 12.5px; margin: 6px 0; }
+  .hbar .lbl { color: var(--muted); }
+  .hbar .trk { height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 99px; overflow: hidden; }
+  .hbar .trk i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--glow-2), var(--glow)); }
+  .hbar .val { text-align: right; color: var(--text); font: 12px var(--mono); }
+  .list { margin: 0 0 4px; padding: 0; list-style: none; font-size: 13px; }
+  .list li { padding: 7px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; }
+  .list li:last-child { border-bottom: 0; }
+  .list .q { color: var(--muted); }
+  .note2 { color: var(--faint); font-size: 12px; margin-top: 6px; }
+  .famchart { background: none; border: 0; padding: 0; }
+  .famchart svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  .gap18 { margin-top: 22px !important; }
+  footer { color: var(--faint); font: 11px var(--mono); margin-top: 40px; text-align: center; letter-spacing: 0.06em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="grain"></div>
+
+<header class="topbar">
+  <div class="top-in">
+    <a class="brand" href="#overview">
+      <div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bff5ec" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5c3 2.2 3 6.3 0 6.3M21.5 12c-2.2 3-6.3 3-6.3 0M12 21.5c-3-2.2-3-6.3 0-6.3M2.5 12c2.2-3 6.3-3 6.3 0"/></svg></div>
+      <h1>Stone <i>Pond</i></h1>
+    </a>
+    <nav class="tabs"><a href="#overview">Overview</a><a href="#world">World</a><a href="#foodweb">Food chain</a><a href="#webzone">Food web</a><a href="#families">Families</a></nav>
+    <div class="clock">
+      <div class="ck"><div class="k">Time step</div><div class="v num" id="c-step">–</div></div>
+      <div class="ck"><div class="k">Running for</div><div class="v num" id="c-real">–</div></div>
+      <span id="status" class="pill"><span class="dot"></span><span id="status-text">connecting…</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="intro" id="overview">
+  <p class="big rise">A living <i>pond</i>,<br>evolving in real time.</p>
+  <p class="lede rise" style="--i:1">Soft-bodied creatures grow from genomes, graze, hunt and mutate inside a 6,800 × 5,280 ALIEN world. Everything here is read live from the simulation.</p>
+</div>
+
+<div class="hero">
+  <div class="card scope rise" style="--i:2" id="map">
+    <div class="empty-shot" id="shot-empty">waiting for the first picture…</div>
+    <div class="stage" id="stage"><div class="layer" id="layer">
+      <img id="shot-a" class="base out" alt="Picture of the whole Stone Pond world" draggable="false"><img id="shot-b" class="base out" alt="" draggable="false">
+      <img id="detail" class="detail" alt="" draggable="false">
+      <svg class="zones" id="zones" viewBox="0 0 6800 5280" preserveAspectRatio="none"></svg>
+        <svg class="bitemap" id="bitemap" viewBox="0 0 6800 5280" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div></div>
+    <div class="gridl"></div><div class="vignette"></div>
+    <div class="mapctl"><button id="z-in" title="Zoom in">+</button><button id="z-out" title="Zoom out">−</button><button id="z-reset" title="Whole world">⤢</button></div>
+    <button class="zonebtn" id="z-zones" title="Show where animal-hunters are among other animals"><i></i>HUNTING ZONES</button>
+    <div class="hint" id="map-hint">SCROLL TO ZOOM · DRAG TO MOVE · DOUBLE-CLICK TO DIVE IN</div>
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="hud tl"><span class="live">LIVE VIEW</span><br><span style="opacity:.6" id="hud-view">FULL WORLD · 6800 × 5280</span></div>
+    <div class="hud tr" id="hud-step">STEP –</div>
+    <div class="hud bl" id="shot-sub">—</div>
+    <div class="hud br"><span id="shot-next">next frame</span>
+      <svg class="ring" viewBox="0 0 26 26"><circle class="bg" cx="13" cy="13" r="10"/><circle class="fg" id="shot-ring" cx="13" cy="13" r="10" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg></div>
+  </div>
+  <div class="side">
+    <div class="card lead rise" style="--i:3" data-k="cells">
+      <div class="k"><span>Living cells</span><span class="d"></span></div>
+      <div class="v num">–</div>
+      <div class="row"><span class="n">all cells in the world</span></div>
+      <svg class="spark"></svg>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</div>
+
+<div class="card ratios rise" style="--i:6" id="ratios"></div>
+
+<section class="card" id="world">
+  <div class="head">
+    <div>
+      <div class="eyebrow">World</div>
+      <h2>The world <i>over time</i></h2>
+      <div class="sub">Short ranges show every reading (one every 10 s). Longer ones average them, so the lines stay smooth.</div>
+    </div>
+    <div>
+      <div class="seg" data-sec="world"></div>
+      <div class="span" id="span-world"></div>
+    </div>
+  </div>
+  <div class="charts" id="world-charts"></div>
+</section>
+
+<section class="card" id="foodweb">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Food chain</div>
+      <h2>Who eats <i>what</i></h2>
+      <div class="sub">Animals (creatures with biting cells), sorted by what their sensors look for. Counted once a minute.</div>
+    </div>
+    <div>
+      <div class="seg" data-sec="diet"></div>
+      <div class="span" id="span-diet"></div>
+    </div>
+  </div>
+  <div class="diet-row" id="diet-tiles"></div>
+  <div class="bar" id="diet-bar"></div>
+  <div class="charts" id="diet-charts"></div>
+  <details><summary>How this is worked out</summary>
+    <p>ALIEN doesn't label diets, so this is read from each creature's genome. Plants are colour 7, so a sensor set to colour 7 only
+    is looking for plants, and one set to any other colour is looking for animals. Biting cells attack whatever they touch, so a
+    herbivore will still bite an animal it runs into: this shows what each creature hunts for, not a strict menu.
+    A creature with two sensors (one for plants, one for animals) counts as an omnivore. Eyeless biters have biting cells but no sensor at all, so they bite whatever they bump into.</p>
+  </details>
+</section>
+
+<section class="card" id="families">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Families</div>
+      <h2>Kinds of <i>creatures</i></h2>
+      <div class="sub">The largest families (lineages) of plants and animals, plus the largest animal ones. Each is drawn from its genome, cell by cell. Click one to see its body,
+        its mutants and how it is likely to change. <span id="cr-upd"></span></div>
+    </div>
+    <div class="seg" id="cr-filter">
+      <button data-f="all">All</button><button data-f="animal">Animals</button><button data-f="plant">Plants</button>
+    </div>
+  </div>
+  <div class="fams" id="fams"></div>
+  <div id="fam-detail"></div>
+  <details><summary>What these words mean</summary>
+    <p><b>Family (lineage)</b>: all creatures descended from one ancestor. <b>Variants</b>: how many different genomes the family has right now; every mutation makes a new one.
+    <b>Mutants</b>: parts that only some members have, which means a mutation added them. <b>Generation</b>: how many parents back, on average, to where the family started.
+    <b>Mutation chances</b> come from the genomes themselves, because in this world the mutation rates mutate too; a longer bar means that kind of change happens more often when this family copies itself.</p>
+  </details>
+</section>
+
+<section class="card" id="webzone">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Food web</div>
+      <h2>Who could eat <i>whom</i>, and where</h2>
+      <div class="sub">Left: how food moves from plants into animals, circle area following population. Right: where animals that hunt animals
+        are mixed in with other animals, so animal-on-animal attacks can happen. <span id="zone-upd"></span></div>
+    </div>
+  </div>
+  <div class="web-wrap">
+    <div class="panel web"><h3>Food web</h3><svg id="web" viewBox="0 0 760 390" role="img" aria-label="Food web: plants and animals by diet"></svg></div>
+    <div class="panel">
+      <h3>Hunting zones</h3>
+      <div class="zsum" id="zsum"></div>
+      <ul class="zlist" id="zlist"><li class="q">Counting regions… the first count takes about half a minute after the dashboard starts.</li></ul>
+    </div>
+  </div>
+  <div class="bite-wrap">
+    <div class="panel">
+      <h3>Bites caught in the act</h3>
+      <div class="zsum" id="bsum"><div class="q" style="color:var(--faint);font:11px var(--mono)">First scan runs about a minute after the dashboard starts and takes 1–2 minutes.</div></div>
+      <svg class="bitebars" id="bitebars" role="img" aria-label="Bites per scan"></svg>
+      <div class="bkey"><span><i style="background:var(--bite)"></i>animal bitten</span><span><i style="background:var(--plant);opacity:.55"></i>plant bitten</span><span id="bscan"></span></div>
+    </div>
+    <div class="panel">
+      <h3>Who bites whom</h3>
+      <ul class="zlist blist" id="blist"><li class="q">No animal bites caught yet.</li></ul>
+    </div>
+  </div>
+  <details><summary>How bites are caught (and why kills can't be counted)</summary>
+    <p>Every biting cell in ALIEN remembers how much energy its last bite stole. Every 3 minutes the dashboard reads every biting cell near animals
+    (a few thousand), keeps the ones that just stole something, and looks at what is touching them right then: a plant cell or another animal, and
+    which family that animal belongs to. Each scan is a snapshot, so these are bites <b>caught in the act</b>, not every bite. Leave it running and the
+    totals add up. The pink dots on the world picture (with <b>Hunting zones</b> on) are where animals bit animals in the last hour; a ring means
+    it bit its own family.</p>
+    <p><b>Kills</b> can't be counted honestly: creatures here live and die so fast that most animals seen now are gone a minute later anyway, so a bitten
+    animal disappearing doesn't prove the bite killed it.</p>
+  </details>
+  <details><summary>How hunting zones are worked out</summary>
+    <p>Every 5 minutes the world is cut into an 8 × 6 grid and, in
+    each region, the dashboard counts the animals (creatures with biting cells) and the hunters among them (animals with a sensor that looks for
+    other animals, so carnivores and omnivores). A region with many hunters and many animals is where animals are most likely biting animals.
+    Turn on <b>Hunting zones</b> on the world picture to see the grid; click <b>Zoom map</b> to fly there.</p>
+  </details>
+</section>
+
+<footer>READS FROM ALIEN EVERY 10 S · HISTORY KEPT IN HISTORY.CSV</footer>
+</div>
+
+<script>
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString();
+const fmt1 = n => n == null ? "–" : (Math.round(n * 10) / 10).toLocaleString();
+const pct = n => n == null ? "–" : Math.round(n) + "%";
+const clockS = t => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* numbers glide to their new value instead of jumping */
+function tween(el, to, f = fmt) {
+  if (to == null) { el.textContent = "–"; el._v = null; return; }
+  const from = el._v;
+  el._v = to;
+  if (from == null || reduced || from === to) { el.textContent = f(to); return; }
+  const t0 = performance.now(), dur = 900;
+  cancelAnimationFrame(el._raf);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = f(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+const RANGES = [["300", "5m"], ["900", "15m"], ["1800", "30m"], ["3600", "1h"], "|", ["21600", "6h"], ["86400", "1d"], ["604800", "1w"], ["all", "All"]];
+const DIET = [
+  { key: "herbivores", name: "Herbivores", color: "--s1", note: "look for plants" },
+  { key: "omnivores", name: "Omnivores", color: "--s2", note: "look for plants and animals" },
+  { key: "carnivores", name: "Carnivores", color: "--s3", note: "look for animals only" },
+  { key: "blind", name: "Eyeless biters", color: "--s4", note: "no sensor: bite what they bump into" },
+];
+const one = (key, name, color = "--glow") => [{ key, name, color }];
+const SECTIONS = {
+  world: { def: "900", charts: [
+    { id: "cells", title: "Cells", series: one("cells", "cells"), f: fmt },
+    { id: "food", title: "Food particles", series: one("energy_particles", "food particles", "--glow-2"), f: fmt },
+    { id: "lin", title: "Lineages", series: one("lineages", "lineages"), f: fmt },
+    { id: "tps", title: "Speed", unit: "steps / s", series: one("tps", "steps per second", "--glow-2"), f: fmt },
+  ]},
+  diet: { def: "21600", charts: [
+    { id: "diet", title: "Animals by diet", series: DIET, f: fmt, tall: true },
+    { id: "share", title: "Share of animals", series: DIET, f: pct, share: true, tall: true },
+    { id: "pa", title: "Plants", series: one("plants", "plants", "--plant"), f: fmt },
+    { id: "an", title: "Animals", series: one("animals", "animals", "--s2"), f: fmt },
+  ]},
+};
+const TILES = [
+  { key: "energy_particles", name: "Food particles", note: "energy floating free" },
+  { key: "lineages", name: "Lineages", note: "families alive" },
+  { key: "tps", name: "Speed", note: "steps per second" },
+];
+
+function niceTicks(lo, hi, n = 3) {
+  if (hi === lo) { hi = lo + 1; }
+  const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const a = Math.floor(lo / step) * step, out = [];
+  for (let v = a; v <= hi + step * 0.5; v += step) out.push(v);
+  return out;
+}
+function timeLabel(t, span) {
+  const d = new Date(t * 1000);
+  const hm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...(span < 1200 ? { second: "2-digit" } : {}) });
+  return span > 2 * 86400 ? d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + hm : hm;
+}
+function compact(n) {
+  const a = Math.abs(n);
+  return a >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e4 ? Math.round(n / 1e3) + "k" : Math.round(n).toLocaleString();
+}
+// smooth line through points (monotone-ish Catmull-Rom, clamped so it never overshoots much)
+function smoothPath(xy) {
+  if (xy.length < 3) return xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+  let d = "M" + xy[0][0].toFixed(1) + "," + xy[0][1].toFixed(1);
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[i - 1] || xy[i], p1 = xy[i], p2 = xy[i + 1], p3 = xy[i + 2] || p2, k = 0.16;
+    const c1 = [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k];
+    const c2 = [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k];
+    c1[1] = Math.min(Math.max(c1[1], Math.min(p1[1], p2[1])), Math.max(p1[1], p2[1]));
+    c2[1] = Math.min(Math.max(c2[1], Math.min(p1[1], p2[1])), Math.max(p1[1], p2[1]));
+    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+/* ---------- charts ---------- */
+let uid = 0;
+function makeCharts(el, defs) {
+  el.innerHTML = defs.map(c => `<div class="chart${c.tall ? " tall" : ""}" data-id="${c.id}">
+    <div class="top"><h3>${c.title}</h3><div class="now"></div></div>` +
+    (c.series.length > 1 ? `<div class="legend">${c.series.map(s => `<span><span class="sw" style="background:var(${s.color})"></span>${s.name}</span>`).join("")}</div>` : "") +
+    `<svg></svg><div class="tip"></div></div>`).join("");
+}
+
+function chart(el, data, c, gapS) {
+  let pts = data.filter(p => c.series.some(s => p[s.key] != null));
+  if (c.share) pts = pts.map(p => {
+    const tot = c.series.reduce((a, s) => a + (p[s.key] || 0), 0);
+    const q = { t: p.t, time_step: p.time_step };
+    c.series.forEach(s => q[s.key] = tot ? 100 * (p[s.key] || 0) / tot : null);
+    return q;
+  });
+  const multi = c.series.length > 1;
+  const now = el.querySelector(".now");
+  if (!multi && now) {
+    const v = pts.length ? pts[pts.length - 1][c.series[0].key] : null;
+    now.innerHTML = v == null ? "" : `${c.f(v)}${c.unit ? `<small>${c.unit}</small>` : ""}`;
+  }
+  const svg = el.querySelector("svg");
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 170, L = 42, R = multi ? 80 : 6, T = 8, B = 20;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (pts.length < 2) { svg.innerHTML = `<text x="${L}" y="${H / 2}">collecting…${c.share || multi || c.id === "pa" || c.id === "an" ? " (diet counts come once a minute)" : ""}</text>`; return; }
+  const ys = pts.flatMap(p => c.series.map(s => p[s.key]).filter(v => v != null));
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (c.share) { lo = 0; hi = 100; }
+  else if (multi) { lo = 0; hi *= 1.08; }
+  else { const pad = (hi - lo) * 0.15 || Math.max(1, hi * 0.05); lo = Math.max(0, lo - pad); hi += pad; }
+  const ticks = niceTicks(lo, hi); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const x0 = pts[0].t, x1 = pts[pts.length - 1].t;
+  const X = t => L + (t - x0) / ((x1 - x0) || 1) * (W - L - R);
+  const Y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
+  const fTick = c.share ? pct : compact;
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` +
+    `<text x="${L - 8}" y="${Y(v) + 3}" text-anchor="end">${fTick(v)}</text>`).join("");
+  const xl = `<text x="${L}" y="${H - 4}">${timeLabel(x0, x1 - x0)}</text>` +
+    `<text x="${W - R}" y="${H - 4}" text-anchor="end">${timeLabel(x1, x1 - x0)}</text>`;
+  let lines = "", areas = "", defs = "", labels = [];
+  c.series.forEach(s => {
+    // runs of points without a long gap (ALIEN closed): one line and one area each
+    const runs = []; let run = [], prev = null;
+    pts.forEach(p => {
+      if (p[s.key] == null) return;
+      if (prev && p.t - prev.t >= gapS) { runs.push(run); run = []; }
+      run.push(p); prev = p;
+    });
+    runs.push(run);
+    const gid = "g" + (++uid);
+    if (!multi) defs += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${s.color})" stop-opacity="0.32"/><stop offset="1" stop-color="var(${s.color})" stop-opacity="0"/></linearGradient>`;
+    runs.filter(r => r.length).forEach(r => {
+      const d = smoothPath(r.map(p => [X(p.t), Y(p[s.key])]));
+      lines += `<path class="ln" d="${d}" fill="none" stroke="var(${s.color})" style="color:var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (!multi && r.length > 1) areas += `<path d="${d}L${X(r[r.length - 1].t).toFixed(1)},${H - B}L${X(r[0].t).toFixed(1)},${H - B}Z" fill="url(#${gid})"/>`;
+    });
+    if (multi && prev) labels.push({ y: Y(prev[s.key]), s, v: prev[s.key] });
+  });
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+  const dl = labels.map(l => `<text class="dl" x="${W - R + 8}" y="${l.y + 4}">${l.s.name}</text>`).join("");
+  const last = pts[pts.length - 1];
+  const endDots = c.series.map(s => last[s.key] == null ? "" :
+    `<circle cx="${X(last.t)}" cy="${Y(last[s.key])}" r="7" fill="var(${s.color})" opacity=".18" class="halo-dot"/>` +
+    `<circle cx="${X(last.t)}" cy="${Y(last[s.key])}" r="3.2" fill="var(${s.color})" stroke="#0a1012" stroke-width="1.5"/>`).join("");
+  svg.innerHTML = `<defs>${defs}</defs>` + grid + xl + areas + lines + endDots + dl +
+    `<line class="cross" y1="${T}" y2="${H - B}" stroke="rgba(190,235,230,.35)" stroke-dasharray="3 3" display="none"/>` +
+    c.series.map(s => `<circle class="mark" r="4.5" fill="var(${s.color})" stroke="#0a1012" stroke-width="2" display="none"/>`).join("") +
+    `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>`;
+  const tip = el.querySelector(".tip"), cross = svg.querySelector(".cross"), marks = [...svg.querySelectorAll(".mark")];
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * (W / r.width);
+    const t = x0 + (mx - L) / (W - L - R) * (x1 - x0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+    const px = X(best.t);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.removeAttribute("display");
+    let topY = H;
+    c.series.forEach((s, i) => {
+      const v = best[s.key];
+      if (v == null) { marks[i].setAttribute("display", "none"); return; }
+      marks[i].setAttribute("cx", px); marks[i].setAttribute("cy", Y(v)); marks[i].removeAttribute("display");
+      topY = Math.min(topY, Y(v));
+    });
+    const when = new Date(best.t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tip.innerHTML = (multi
+      ? c.series.map(s => `<div class="r"><span class="sw" style="background:var(${s.color})"></span><b>${c.f(best[s.key])}</b> ${s.name.toLowerCase()}</div>`).join("")
+      : `<b>${c.f(best[c.series[0].key])}</b> ${c.series[0].name}`) +
+      `<div class="w">${when}${best.time_step != null ? ` · step ${fmt(best.time_step)}` : ""}</div>`;
+    tip.style.display = "block";
+    const off = svg.offsetLeft, left = px * (r.width / W) + off;
+    tip.style.left = (left + 14 + tip.offsetWidth > el.clientWidth ? left - 14 - tip.offsetWidth : left + 14) + "px";
+    tip.style.top = (Math.min(topY * (r.height / H), r.height - tip.offsetHeight) + svg.offsetTop) + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; cross.setAttribute("display", "none"); marks.forEach(m => m.setAttribute("display", "none")); };
+}
+
+function spark(svg, pts, key, color = "--glow") {
+  pts = pts.filter(p => p[key] != null);
+  const W = svg.clientWidth || 140, H = svg.clientHeight || 48;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (pts.length < 2) { svg.innerHTML = ""; return; }
+  const ys = pts.map(p => p[key]); let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const x0 = pts[0].t, x1 = pts[pts.length - 1].t;
+  const X = t => (t - x0) / ((x1 - x0) || 1) * (W - 6) + 2, Y = v => 4 + (1 - (v - lo) / (hi - lo)) * (H - 8);
+  const d = smoothPath(pts.map(p => [X(p.t), Y(p[key])]));
+  const gid = "sp" + (++uid), last = pts[pts.length - 1];
+  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${color})" stop-opacity="0.28"/><stop offset="1" stop-color="var(${color})" stop-opacity="0"/></linearGradient></defs>` +
+    `<path d="${d}L${X(last.t)},${H}L${X(pts[0].t)},${H}Z" fill="url(#${gid})"/>` +
+    `<path d="${d}" fill="none" stroke="var(${color})" stroke-width="1.6" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px var(${color}))"/>` +
+    `<circle cx="${X(last.t)}" cy="${Y(last[key])}" r="6" fill="var(${color})" opacity=".2"/><circle cx="${X(last.t)}" cy="${Y(last[key])}" r="2.6" fill="var(${color})"/>`;
+}
+
+/* ---------- hero numbers ---------- */
+const tilesEl = document.getElementById("tiles");
+tilesEl.innerHTML = TILES.map((v, i) => `<div class="card tile rise" style="--i:${4 + i * 0.5}" data-k="${v.key}"><div>
+  <div class="k">${v.name}</div><div class="v num">–</div><div class="n">${v.note}</div></div>
+  <div><span class="d"></span><svg class="spark"></svg></div></div>`).join("");
+
+function vitals(latest, hourPts) {
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const key = el.dataset.k;
+    tween(el.querySelector(".v"), latest?.[key]);
+    const first = hourPts.find(p => p[key] != null);
+    const d = el.querySelector(".d");
+    if (first && latest && first[key]) {
+      const ch = 100 * (latest[key] - first[key]) / first[key];
+      const mins = Math.round((Date.now() / 1000 - first.t) / 60);
+      d.className = "d " + (Math.abs(ch) < 1 ? "flat" : ch > 0 ? "up" : "down");
+      d.textContent = (ch > 0 ? "▲ " : ch < 0 ? "▼ " : "") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%" + (el.classList.contains("lead") ? ` · ${mins >= 55 ? "1 h" : mins + " min"}` : "");
+      d.title = `change since ${mins >= 55 ? "1 hour" : mins + " min"} ago`;
+    } else d.textContent = "";
+    spark(el.querySelector(".spark"), hourPts, key, key === "energy_particles" || key === "tps" ? "--glow-2" : "--glow");
+  });
+}
+
+/* ---------- derived ratios ---------- */
+function ratios(s) {
+  const d = s.diet, l = s.latest, top = (s.lineages || [])[0];
+  const creatures = d ? d.plants + d.animals : null;
+  const items = [
+    { k: "Predator pressure", v: d && d.plants ? (1000 * d.animals / d.plants) : null, f: fmt1, unit: "animals / 1k plants",
+      n: d ? `${fmt(d.animals)} animals graze ${fmt(d.plants)} plants` : "waiting for the diet count", m: d && d.plants ? Math.min(1, d.animals / d.plants * 10) : 0 },
+    { k: "Food per cell", v: l && l.cells ? l.energy_particles / l.cells : null, f: n => n.toFixed(2), unit: "particles",
+      n: "free food available to each living cell", m: l && l.cells ? Math.min(1, l.energy_particles / l.cells) : 0 },
+    { k: "Animals with sensors", v: d && d.animals ? 100 * (d.animals - d.blind) / d.animals : null, f: pct, unit: "",
+      n: d ? `${fmt(d.blind)} eyeless biters have none` : "–", m: d && d.animals ? (d.animals - d.blind) / d.animals : 0 },
+    { k: "Dominant family", v: top && creatures ? 100 * top.creatures / creatures : null, f: pct, unit: "of creatures",
+      n: top ? `family #${top.lineage_id} · gen ${fmt(top.average_generation)}` : "–", m: top && creatures ? top.creatures / creatures : 0 },
+  ];
+  const el = document.getElementById("ratios");
+  if (!el.children.length) el.innerHTML = items.map(() => `<div class="ratio"><div class="k"></div><div class="v"><span class="num"></span><small></small></div><div class="n"></div><div class="meter"><i></i></div></div>`).join("");
+  items.forEach((it, i) => {
+    const r = el.children[i];
+    r.querySelector(".k").textContent = it.k;
+    tween(r.querySelector(".v .num"), it.v, it.f);
+    r.querySelector(".v small").textContent = it.unit;
+    r.querySelector(".n").textContent = it.n;
+    r.querySelector(".meter i").style.width = (100 * Math.max(0.02, it.m || 0)) + "%";
+  });
+}
+
+function dietTiles(d) {
+  const all = DIET.reduce((a, s) => a + (d?.[s.key] || 0), 0);
+  const el = document.getElementById("diet-tiles");
+  const rows = [{ key: "plants", name: "Plants", color: "--plant", note: "single-cell creatures" }, ...DIET];
+  if (!el.children.length) el.innerHTML = rows.map(s => `<div class="dt" style="--c:var(${s.color})"><span class="sw"></span>
+      <div><div class="k">${s.name}</div><div class="n">${s.note}</div></div><div class="v"><span class="num"></span><small></small></div></div>`).join("");
+  rows.forEach((s, i) => {
+    const r = el.children[i];
+    tween(r.querySelector(".v .num"), d?.[s.key]);
+    r.querySelector(".v small").textContent = s.key !== "plants" && all ? `${Math.round(100 * d[s.key] / all)}% of animals` : s.key === "plants" ? "creatures" : "";
+  });
+  document.getElementById("diet-bar").innerHTML = all ? DIET.map(s =>
+    `<span title="${s.name}: ${fmt(d[s.key])}" style="width:${100 * d[s.key] / all}%;background:var(${s.color})"></span>`).join("") : "";
+}
+
+/* ---------- kinds of creatures ---------- */
+const KIND_COLOR = { plant: "var(--plant)", herbivore: "var(--s1)", omnivore: "var(--s2)", carnivore: "var(--s3)", blind: "var(--s4)" };
+const CELL = {
+  digestor: ["digestor", "#3fae6a", "eats what it touches"], attacker: ["biter", "#e0614f", "bites other creatures"],
+  sensor: ["sensor", "#338ced", "sees nearby creatures"], muscle: ["muscle", "#e7a024", "moves the body"],
+  void: ["empty", "#6c6e73", "a gap, does nothing"], depot: ["storage", "#9887ef", "stores energy"],
+  generator: ["pulse", "#c58af9", "makes rhythm signals"], memory: ["memory", "#9887ef", "remembers signals"],
+  communicator: ["talker", "#5fc3e4", "signals to others"], defender: ["armour", "#a8b0bd", "resists bites"],
+  detonator: ["bomb", "#ff7a59", "explodes"], injector: ["injector", "#e24d8b", "injects its genome into others"],
+  reconnector: ["grabber", "#7fb07f", "sticks to things"], base: ["plain", "#8a8c92", "a plain cell"],
+};
+const cellName = t => (CELL[t] || [t])[0];
+const kindLabel = k => k === "Blind animal" ? "Eyeless biter" : k;
+function cellChip(c, diff) {
+  const [nm, col, what] = CELL[c.type] || [c.type, "#777", ""];
+  const extra = c.sees ? ` (sees ${c.sees})` : "";
+  return `<span class="cell${diff ? " diff" : ""}${c.makes_offspring ? " egg" : ""}" style="--ct:${col}" title="${nm}: ${what}${extra}${c.makes_offspring ? " · builds the offspring" : ""}"><i></i>${nm}${c.sees ? " · " + c.sees : ""}</span>`;
+}
+const sig = c => c.type + (c.sees || "") + (c.mode || "");
+
+/* draws a body plan as a soft chain of glowing cells along a gentle wave */
+const LETTER = { digestor: "D", attacker: "B", sensor: "S", muscle: "M", void: "E", depot: "St", generator: "P", memory: "Me",
+  communicator: "T", defender: "A", detonator: "X", injector: "I", reconnector: "G", base: "·" };
+function glyph(body, h = 84, seed = 1) {
+  if (!body || !body.length) return "";
+  const n = body.length, W = 320;
+  const r = n === 1 ? 17 : Math.max(8, Math.min(14, 150 / n));
+  const gap = n === 1 ? 0 : Math.min(r * 2.3, (W - 40) / (n - 1));
+  const x0 = W / 2 - gap * (n - 1) / 2, amp = n > 2 ? h * 0.16 : 0;
+  const P = body.map((c, i) => [x0 + i * gap, h / 2 + Math.sin(i * 0.9 + seed) * amp]);
+  const bone = P.length > 1 ? `<path d="${smoothPath(P)}" fill="none" stroke="rgba(190,235,230,.18)" stroke-width="${r * 1.2}" stroke-linecap="round"/>
+    <path d="${smoothPath(P)}" fill="none" stroke="rgba(190,235,230,.3)" stroke-width="1"/>` : "";
+  const cells = body.map((c, i) => {
+    const col = (CELL[c.type] || [0, "#888"])[1], [x, y] = P[i];
+    const extra = c.type === "sensor" ? `<circle cx="${x}" cy="${y}" r="${r * 2.1}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-dasharray="2 3"/>`
+      : c.type === "attacker" ? `<path d="M${x - r * .5},${y - r * 1.25} L${x},${y - r * 1.9} L${x + r * .5},${y - r * 1.25}" fill="${col}" opacity=".8"/>` : "";
+    return `${extra}<circle class="cellc" cx="${x}" cy="${y}" r="${r * 1.9}" fill="${col}" opacity=".13"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="rgba(255,255,255,.35)" stroke-width="${c.makes_offspring ? 2 : .7}"><title>${cellName(c.type)}${c.sees ? " · sees " + c.sees : ""}</title></circle>
+      <circle cx="${x - r * .45}" cy="${y - r * .5}" r="${r * .2}" fill="#fff" opacity=".3"/>
+      <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="gl" style="font-size:${Math.max(9, r * ((LETTER[c.type] || "x").length > 1 ? 0.85 : 1.1)).toFixed(1)}px">${LETTER[c.type] || c.type[0].toUpperCase()}</text>`;
+  }).join("");
+  return `<svg class="glyph" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid meet" style="height:${h}px"><g class="body">${bone}${cells}</g></svg>`;
+}
+
+let crData = null, crFilter = localStorage.getItem("cr-filter") || "all", crSel = null;
+function famSpark(svg, hist, key) {
+  const pts = (hist || []).map(h => ({ t: h[0], v: h[1] }));
+  spark(svg, pts, "v", key === "plant" ? "--plant" : "--s2");
+}
+function famCards() {
+  const el = document.getElementById("fams");
+  if (!crData || !crData.profiles.length) { el.innerHTML = `<div class="empty">The first family profiles arrive within a few minutes of the dashboard starting…</div>`; return; }
+  const list = crData.profiles.filter(p => crFilter === "all" || (crFilter === "plant") === (p.kind_key === "plant"))
+    .sort((a, b) => b.creatures - a.creatures);
+  el.innerHTML = list.map(p => {
+    const v = p.variants[0];
+    return `<div class="fam${crSel === p.id ? " sel" : ""}" data-id="${p.id}" tabindex="0" role="button" aria-pressed="${crSel === p.id}">
+      <div class="t"><div class="nm">${p.name || "Unnamed"}<span class="id">#${p.id}</span></div>
+        <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${kindLabel(p.kind)}</span></div>
+      ${v ? glyph(v.body, 84, p.id % 7) : ""}
+      <div class="mid"><div class="big num">${fmt(p.creatures)}<small>creatures</small></div><svg class="spark"></svg></div>
+      <div class="meta"><span>${fmt(p.genomes)} variants</span><span>${fmt1(p.nodes_mean)} ${p.nodes_mean === 1 ? "cell" : "cells"}</span>${p.generation != null ? `<span>gen ${fmt(p.generation)}</span>` : ""}${p.rare_parts.length ? `<span>${p.rare_parts.length} mutant part${p.rare_parts.length > 1 ? "s" : ""}</span>` : ""}</div>
+    </div>`;
+  }).join("");
+  list.forEach(p => famSpark(el.querySelector(`[data-id="${p.id}"] .spark`), p.history, p.kind_key));
+  const pick = c => {
+    crSel = crSel === +c.dataset.id ? null : +c.dataset.id; famCards(); famDetail();
+    if (crSel) document.getElementById("fam-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  el.onclick = e => { const c = e.target.closest(".fam"); if (c) pick(c); };
+  el.onkeydown = e => { const c = e.target.closest(".fam"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(c); } };
+}
+
+function famDetail() {
+  const el = document.getElementById("fam-detail");
+  const p = crData && crData.profiles.find(x => x.id === crSel);
+  if (!p) { el.innerHTML = ""; return; }
+  const n = p.creatures, f = p.first || {};
+  const all = crData.profiles;
+  const maxRate = Math.max(...all.flatMap(x => x.mutation_groups.map(g => g.rate)), 1e-9);
+  const base = p.variants[0]?.body || [];
+  const bodyKey = v => v.body.map(sig).join("|") + v.genes.length;
+  const shown = p.variants.filter((v, i) => i === 0 || bodyKey(v) !== bodyKey(p.variants[0]));
+  const same = p.variants.length - shown.length;
+  const sameNote = same ? `<div class="note2" style="margin:-4px 0 12px">${same} other variant${same > 1 ? "s" : ""} checked ${same > 1 ? "have" : "has"} the same body: ${same > 1 ? "they differ" : "it differs"} inside, in brain wiring, cell settings or mutation rates.</div>` : "";
+  const variants = shown.map((v, i) => {
+    const diffs = v.body.map((c, j) => i > 0 && (!base[j] || sig(base[j]) !== sig(c)));
+    const extra = i > 0 && v.body.length < base.length ? ` · ${base.length - v.body.length} cell${base.length - v.body.length > 1 ? "s" : ""} shorter` : "";
+    return `<div class="variant"><div class="vl">${i === 0 ? "A typical member" : "Another variant"}${v.genes.length > 1 ? ` · ${v.genes.length} genes` : ""}${extra}</div>
+      <div class="body">${v.body.map((c, j) => cellChip(c, diffs[j])).join("")}</div></div>`;
+  }).join("") + sameNote;
+  const ppcMax = Math.max(...Object.values(p.parts_per_creature));
+  const parts = Object.entries(p.parts_per_creature).filter(([t, c]) => c >= 0.05).map(([t, c]) =>
+    `<div class="hbar"><span class="lbl">${cellName(t)}</span><span class="trk"><i style="width:${Math.min(100, 100 * c / ppcMax)}%;background:${(CELL[t] || [0, "#777"])[1]};box-shadow:0 0 8px ${(CELL[t] || [0, "#777"])[1]}"></i></span><span class="val">${fmt1(c)}</span></div>`).join("");
+  const rare = p.rare_parts.length ? `<ul class="list">${p.rare_parts.map(r =>
+    `<li><span>${cellName(r.type)} <span class="q">· ${(CELL[r.type] || [0, 0, ""])[2]}</span></span><span class="num">about ${fmt(r.creatures_est)} <span class="q">(${r.share < 0.01 ? "<1" : Math.round(100 * r.share)}%)</span></span></li>`).join("")}</ul>`
+    : `<div class="note2">${p.kind_key === "plant" ? "Every member has the same one-cell body. Plant variants differ inside: in how they react, how fast they reproduce and how fast they mutate." : "No mutant parts right now: every member has the same kinds of cells."}</div>`;
+  const moves = p.moves.length ? p.moves.map(m => `${m.text} <span class="q">(${fmt(m.count)} muscles)</span>`).join(", ")
+    : (p.kind_key === "plant" ? "doesn't move, drifts with the water" : "no muscles, drifts");
+  const sensors = base.filter(c => c.type === "sensor").map(c => c.sees);
+  const sees = sensors.length ? sensors.map(s => `looks for ${s}`).join(" and ") : "has no sensor";
+  const grow = f.nodes_mean != null && p.nodes_mean != null ? p.nodes_mean - f.nodes_mean : null;
+  const since = p.first_seen ? new Date(p.first_seen * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const rates = p.mutation_groups.filter(g => g.name !== "Colour" || g.rate > 0).map(g =>
+    `<div class="hbar"><span class="lbl">${g.name}</span><span class="trk"><i style="width:${100 * g.rate / maxRate}%"></i></span><span class="val">${(g.rate * 1000).toFixed(1)}</span></div>`).join("");
+  el.innerHTML = `<div class="det">
+    <div class="hd"><div><div class="eyebrow">Family #${p.id}</div><span class="nm">${p.name || "Unnamed"}</span></div>
+      <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${kindLabel(p.kind)}</span></div>
+    <div class="hero-glyph">${glyph(base, 160, p.id % 7)}</div>
+    <div class="facts">
+      <div class="fact"><div class="k">Alive now</div><div class="v num">${fmt(n)}</div><div class="n">creatures</div></div>
+      <div class="fact"><div class="k">Variants</div><div class="v num">${fmt(p.genomes)}</div><div class="n">different genomes</div></div>
+      <div class="fact"><div class="k">Body size</div><div class="v num">${fmt1(p.nodes_mean)}</div><div class="n">cells · ${p.nodes_min === p.nodes_max ? "all the same" : `${p.nodes_min} to ${p.nodes_max}`}</div></div>
+      <div class="fact"><div class="k">Generation</div><div class="v num">${fmt(p.generation)}</div><div class="n">${p.ever_born ? fmt(p.ever_born) + " ever born" : "parents back"}</div></div>
+      <div class="fact"><div class="k">Since ${since || "first seen"}</div><div class="v num">${grow == null ? "–" : (grow >= 0 ? "+" : "") + grow.toFixed(2)}</div><div class="n">change in body size</div></div>
+    </div>
+    <div>
+      <h3>Body plan</h3>${variants}
+      <div class="note2">Dashed outline: a cell that differs from the typical member. ◆ marks the cell that builds the offspring.</div>
+      <h3 class="gap18">How it lives</h3>
+      <ul class="list"><li><span class="q">Moves</span><span>${moves}</span></li><li><span class="q">Senses</span><span>${sees}</span></li>
+        <li><span class="q">Reproduces</span><span>${p.offspring_every ? `tries every ~${Math.round(p.offspring_every)} steps` : "–"}</span></li></ul>
+      <h3 class="gap18">Members over time</h3><div class="famchart chart"><svg></svg><div class="tip"></div></div>
+    </div>
+    <div>
+      <h3>Cells per creature</h3>${parts}
+      <h3 class="gap18">Mutants: parts only some have</h3>${rare}
+      <h3 class="gap18">Mutation chances · per 1,000 copies</h3>${rates}
+      <div class="note2">Bars compare all families. Total ${(p.mutation_total * 1000).toFixed(0)} per 1,000${f.mutation_total ? `, ${p.mutation_total >= f.mutation_total ? "up" : "down"} from ${(f.mutation_total * 1000).toFixed(0)} when first seen` : ""}.</div>
+    </div>
+  </div>`;
+  const pts = (p.history || []).map(h => ({ t: h[0], time_step: null, creatures: h[1] }));
+  chart(el.querySelector(".famchart"), pts, { id: "fam", title: "Members", series: one("creatures", "creatures", p.kind_key === "plant" ? "--plant" : "--s2"), f: fmt }, 1200);
+}
+
+async function refreshCreatures() {
+  try { crData = await (await fetch("/api/creatures")).json(); } catch (e) { return; }
+  document.getElementById("cr-upd").textContent = crData.updated
+    ? `Updated ${new Date(crData.updated * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, every ${Math.round(crData.every_s / 60)} min.` : "";
+  famCards(); famDetail();
+}
+(() => {
+  const seg = document.getElementById("cr-filter");
+  const mark = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === crFilter));
+  mark();
+  seg.onclick = e => { const b = e.target.closest("button"); if (!b) return; crFilter = b.dataset.f; localStorage.setItem("cr-filter", crFilter); mark(); famCards(); };
+})();
+
+/* ---------- sections with their own time range ---------- */
+const data = {};
+for (const [name, sec] of Object.entries(SECTIONS)) {
+  sec.range = localStorage.getItem("range-" + name) || sec.def;
+  sec.el = document.getElementById(name + "-charts");
+  makeCharts(sec.el, sec.charts);
+  const seg = document.querySelector(`.seg[data-sec="${name}"]`);
+  seg.innerHTML = RANGES.map(r => r === "|" ? `<span class="sep"></span>` : `<button data-r="${r[0]}">${r[1]}</button>`).join("");
+  const mark = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === sec.range));
+  mark();
+  seg.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    sec.range = b.dataset.r; localStorage.setItem("range-" + name, sec.range); mark(); drawSection(name);
+  };
+}
+
+async function drawSection(name, refetch = true) {
+  const sec = SECTIONS[name];
+  try { if (refetch || !data[name]) data[name] = await (await fetch("/api/history?range=" + sec.range)).json(); } catch (e) { return; }
+  const h = data[name], p = h.points;
+  const gap = Math.max(name === "diet" ? 240 : 60, 3 * h.bucket_s);
+  sec.charts.forEach(c => chart(sec.el.querySelector(`[data-id="${c.id}"]`), p, c, gap));
+  const span = p.length > 1 ? p[p.length - 1].t - p[0].t : 0;
+  document.getElementById("span-" + name).textContent = p.length > 1
+    ? `${timeLabel(p[0].t, span)} – ${timeLabel(p[p.length - 1].t, span)}` +
+      (h.bucket_s > 15 ? ` · points average ${h.bucket_s >= 120 ? Math.round(h.bucket_s / 60) + " min" : Math.round(h.bucket_s) + " s"}` : " · every reading")
+    : "collecting…";
+}
+
+/* ---------- food web ---------- */
+function foodWeb(d) {
+  const svg = document.getElementById("web");
+  const v = { plants: d?.plants, herbivores: d?.herbivores, omnivores: d?.omnivores, blind: d?.blind, carnivores: d?.carnivores };
+  const N = [
+    { id: "plants", name: "Plants", x: 120, y: 185, c: "--plant" },
+    { id: "herbivores", name: "Herbivores", x: 390, y: 60, c: "--s1" },
+    { id: "omnivores", name: "Omnivores", x: 390, y: 185, c: "--s2" },
+    { id: "blind", name: "Eyeless biters", x: 390, y: 305, c: "--s4" },
+    { id: "carnivores", name: "Carnivores", x: 650, y: 185, c: "--s3" },
+  ];
+  // [eater's food, eater, label]
+  const E = [["plants", "herbivores", "graze"], ["plants", "omnivores", ""], ["plants", "blind", "bump into"],
+             ["herbivores", "omnivores", ""], ["herbivores", "carnivores", "hunted"], ["omnivores", "carnivores", ""], ["blind", "carnivores", ""]];
+  const max = Math.max(1, ...Object.values(v).filter(x => x != null));
+  const R = id => v[id] == null ? 8 : 7 + 46 * Math.sqrt(v[id] / max);
+  const at = Object.fromEntries(N.map(n => [n.id, n]));
+  const edges = E.map(([a, b, lbl], i) => {
+    const A = at[a], B = at[b], ra = R(a), rb = R(b);
+    const ang = Math.atan2(B.y - A.y, B.x - A.x);
+    const x1 = A.x + Math.cos(ang) * (ra + 4), y1 = A.y + Math.sin(ang) * (ra + 4);
+    const x2 = B.x - Math.cos(ang) * (rb + 8), y2 = B.y - Math.sin(ang) * (rb + 8);
+    const bend = A.x === B.x ? 40 : 0, mx = (x1 + x2) / 2 + bend, my = (y1 + y2) / 2;
+    const path = `M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    const alive = (v[a] || 0) > 0 && (v[b] || 0) > 0;
+    const w = Math.min(6, 1 + 12 * Math.sqrt(Math.min(v[a] || 0, v[b] || 0) / max));
+    return `<path class="edge" d="${path}" stroke="var(${A.c})" stroke-opacity="${alive ? 0.22 : 0.07}" stroke-width="${w.toFixed(1)}" marker-end="url(#arr)"/>` +
+      (alive ? `<path class="flow" d="${path}" stroke="var(${A.c})" stroke-width="2.2" style="animation-delay:${-i * 0.2}s;filter:drop-shadow(0 0 3px var(${A.c}))"/>` : "") +
+      (lbl ? `<text class="edge-l" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" text-anchor="middle">${lbl}</text>` : "");
+  }).join("");
+  const nodes = N.map((n, i) => {
+    const r = R(n.id);
+    return `<g><circle class="halo" cx="${n.x}" cy="${n.y}" r="${r + 10}" fill="var(${n.c})" opacity=".12" style="animation-delay:${-i * 0.6}s"/>
+      <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#ng-${n.id})" stroke="var(${n.c})" stroke-width="1.5"/>
+      <text class="node-l" x="${n.x}" y="${n.y + r + 20}" text-anchor="middle">${n.name}</text>
+      <text class="node-v" x="${n.x}" y="${n.y + r + 35}" text-anchor="middle">${fmt(v[n.id])}</text>
+      <title>${n.name}: ${fmt(v[n.id])}</title></g>`;
+  }).join("");
+  const grads = N.map(n => `<radialGradient id="ng-${n.id}" cx="35%" cy="30%"><stop offset="0" stop-color="var(${n.c})" stop-opacity=".95"/><stop offset="1" stop-color="var(${n.c})" stop-opacity=".25"/></radialGradient>`).join("");
+  svg.innerHTML = `<defs>${grads}<marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9" fill="none" stroke="rgba(190,235,230,.45)" stroke-width="1.5"/></marker></defs>` + edges + nodes;
+}
+
+/* ---------- zoomable world map ---------- */
+const WW = 6800, WH = 5280, MINW = 150;
+const map = { el: document.getElementById("map"), stage: document.getElementById("stage"), layer: document.getElementById("layer"),
+  detail: document.getElementById("detail"), v: { cx: WW / 2, cy: WH / 2, w: WW }, timer: null, refresh: null, req: 0 };
+function clampView(v) {
+  const w = Math.min(WW, Math.max(MINW, v.w)), h = w * WH / WW;
+  return { w, cx: Math.min(WW - w / 2, Math.max(w / 2, v.cx)), cy: Math.min(WH - h / 2, Math.max(h / 2, v.cy)) };
+}
+function applyView(ease) {
+  const v = map.v, h = v.w * WH / WW, s = WW / v.w, r = map.stage.getBoundingClientRect();
+  const tx = -(v.cx - v.w / 2) / WW * r.width * s, ty = -(v.cy - h / 2) / WH * r.height * s;
+  map.layer.classList.toggle("ease", !!ease);
+  map.layer.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  const k = Math.max(0.25, 1 / Math.sqrt(s)).toFixed(3);
+  document.getElementById("zones").style.setProperty("--k", k);
+  document.getElementById("bitemap").style.setProperty("--k", k);
+  map.el.classList.toggle("zoomed", s > 1.6);
+  document.getElementById("hud-view").textContent = v.w >= WW - 1 ? "FULL WORLD · 6800 × 5280"
+    : `ZOOM ×${s.toFixed(1)} · AT ${Math.round(v.cx)}, ${Math.round(v.cy)}`;
+  document.getElementById("map-hint").style.opacity = v.w >= WW - 1 ? 1 : 0;
+  clearTimeout(map.timer);
+  map.timer = setTimeout(loadDetail, 450);
+}
+function setView(v, ease) { map.v = clampView(v); applyView(ease); }
+function zoomAt(f, px, py, ease) {   // px, py: 0..1 inside the picture
+  const v = map.v, h = v.w * WH / WW;
+  const wx = v.cx - v.w / 2 + px * v.w, wy = v.cy - h / 2 + py * h;
+  const w = Math.min(WW, Math.max(MINW, v.w / f)), nh = w * WH / WW;
+  setView({ w, cx: wx - px * w + w / 2, cy: wy - py * nh + nh / 2 }, ease);
+}
+function loadDetail() {
+  const v = map.v, d = map.detail;
+  clearInterval(map.refresh);
+  if (v.w >= WW * 0.95) { d.classList.remove("on"); return; }
+  const id = ++map.req, q = { cx: Math.round(v.cx), cy: Math.round(v.cy), w: Math.round(v.w) };
+  const img = new Image();
+  img.onload = () => {
+    if (id !== map.req) return;
+    const h = q.w * WH / WW;
+    Object.assign(d.style, { left: (100 * (q.cx - q.w / 2) / WW) + "%", top: (100 * (q.cy - h / 2) / WH) + "%",
+      width: (100 * q.w / WW) + "%", height: (100 * h / WH) + "%" });
+    d.src = img.src; d.classList.add("on");
+  };
+  img.src = `/api/view.jpg?cx=${q.cx}&cy=${q.cy}&w=${q.w}&t=${Date.now()}`;
+  map.refresh = setInterval(() => { if (!document.hidden) loadDetail(); }, 15000);
+}
+(() => {
+  const st = map.stage, rel = e => { const r = st.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  st.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = rel(e); zoomAt(Math.exp(-e.deltaY * 0.0018), x, y, false); }, { passive: false });
+  st.addEventListener("dblclick", e => { const [x, y] = rel(e); zoomAt(2.2, x, y, true); });
+  let drag = null;
+  st.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, v: { ...map.v } }; st.setPointerCapture(e.pointerId); st.classList.add("drag"); });
+  st.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const r = st.getBoundingClientRect(), h = drag.v.w * WH / WW;
+    setView({ w: drag.v.w, cx: drag.v.cx - (e.clientX - drag.x) / r.width * drag.v.w, cy: drag.v.cy - (e.clientY - drag.y) / r.height * h }, false);
+  });
+  const end = () => { drag = null; st.classList.remove("drag"); };
+  st.addEventListener("pointerup", end); st.addEventListener("pointercancel", end);
+  document.getElementById("z-in").onclick = () => zoomAt(2, .5, .5, true);
+  document.getElementById("z-out").onclick = () => zoomAt(.5, .5, .5, true);
+  document.getElementById("z-reset").onclick = () => setView({ cx: WW / 2, cy: WH / 2, w: WW }, true);
+  let showZones = localStorage.getItem("zones") !== "off";
+  const zb = () => map.el.classList.toggle("nozones", !showZones);
+  zb();
+  document.getElementById("z-zones").onclick = () => { showZones = !showZones; try { localStorage.setItem("zones", showZones ? "on" : "off"); } catch (e) {} zb(); };
+  window.addEventListener("resize", () => applyView(false));
+})();
+
+/* ---------- hunting zones ---------- */
+function zoneName(c, z) {
+  const h = ["west", "centre", "east"][Math.min(2, Math.floor(3 * (c.col + .5) / z.cols))];
+  const v = ["north", "middle", "south"][Math.min(2, Math.floor(3 * (c.row + .5) / z.rows))];
+  return v === "middle" && h === "centre" ? "Centre" : v === "middle" ? h[0].toUpperCase() + h.slice(1) : v[0].toUpperCase() + v.slice(1) + (h === "centre" ? "" : "-" + h);
+}
+let zonesAt = null;
+function drawZones(z) {
+  if (!z || z.t === zonesAt) return;
+  zonesAt = z.t;
+  const cells = z.cells.filter(c => c.animals > 0);
+  const maxH = Math.max(1, ...cells.map(c => c.hunters)), maxA = Math.max(1, ...cells.map(c => c.animals));
+  document.getElementById("zones").innerHTML = z.cells.map(c => `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="rgba(190,235,230,.12)" stroke-width="6"/>`).join("") +
+    cells.map(c => {
+      const heat = c.hunters / maxH, mix = c.animals / maxA;
+      return `<rect class="zf" x="${c.x + 8}" y="${c.y + 8}" width="${c.w - 16}" height="${c.h - 16}" rx="40" fill="var(--s2)" fill-opacity="${(0.06 + 0.42 * Math.sqrt(heat)).toFixed(2)}"
+        stroke="var(--s2)" stroke-opacity="${(0.25 + 0.6 * Math.sqrt(heat)).toFixed(2)}" stroke-width="8"/>
+        <text class="zt" x="${c.x + 50}" y="${c.y + 120}">${fmt(c.hunters)} hunters</text>
+        <text class="zs" x="${c.x + 50}" y="${c.y + 120}" dy="1.4em">among ${fmt(c.animals)} animals</text>`;
+    }).join("");
+  const tH = cells.reduce((a, c) => a + c.hunters, 0), tA = cells.reduce((a, c) => a + c.animals, 0);
+  const top = [...cells].sort((a, b) => b.hunters - a.hunters || b.animals - a.animals).slice(0, 5);
+  const share = tH ? 100 * (top[0]?.hunters || 0) / tH : 0;
+  document.getElementById("zsum").innerHTML =
+    `<div><div class="v num">${fmt(tH)}</div><div class="n">hunters among ${fmt(tA)} animals</div></div>` +
+    `<div><div class="v num">${cells.length}</div><div class="n">of ${z.cells.length} regions have animals</div></div>` +
+    `<div><div class="v num">${Math.round(share)}%</div><div class="n">of hunters in the busiest region</div></div>`;
+  document.getElementById("zlist").innerHTML = top.length ? top.map((c, i) => `<li>
+      <div><div class="nm">${zoneName(c, z)} <span class="q">· region ${c.col + 1},${c.row + 1}</span></div>
+        <div class="q">${fmt(c.hunters)} hunters among ${fmt(c.animals)} animals</div></div>
+      <button data-i="${z.cells.indexOf(c)}">Zoom map</button>
+      <div class="trk"><i style="width:${100 * c.hunters / maxA}%;background:var(--s2)"></i><i style="width:${100 * (c.animals - c.hunters) / maxA}%;background:var(--s1);opacity:.6"></i></div>
+    </li>`).join("") : `<li class="q">No animals anywhere right now.</li>`;
+  document.getElementById("zlist").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const c = z.cells[+b.dataset.i];
+    setView({ cx: c.x + c.w / 2, cy: c.y + c.h / 2, w: c.w * 1.6 }, true);
+    document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.getElementById("zone-upd").textContent = `Zones counted ${new Date(z.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, every 5 min.`;
+}
+
+/* ---------- bites caught in the act ---------- */
+const famName = (n, id) => !n ? (id === "other" ? "Unknown family" : `Family #${id}`) : n.startsWith("Family #") ? n : `${n} #${id}`;
+let bitesAt = null;
+function drawBites(b, every) {
+  if (!b || !b.t || b.t === bitesAt) return;
+  bitesAt = b.t;
+  const sc = b.scan || {}, fams = Object.entries(b.families || {}).sort((x, y) => y[1].bites - x[1].bites);
+  const total = fams.reduce((a, [, f]) => a + f.bites, 0), scans = (b.history || []).length;
+  const caught = (sc.on_animals || 0) + (sc.on_plants || 0);
+  document.getElementById("bsum").innerHTML =
+    `<div><div class="v num">${fmt(sc.on_animals)}</div><div class="n">animals biting animals<br>in the last scan</div></div>` +
+    `<div><div class="v num">${caught ? Math.round(100 * sc.on_animals / caught) : 0}%</div><div class="n">of caught bites hit an animal<br>(the rest hit plants)</div></div>` +
+    `<div><div class="v num">${fmt(total)}</div><div class="n">animal bites caught<br>in ${fmt(scans)} scan${scans === 1 ? "" : "s"}</div></div>`;
+  document.getElementById("bscan").textContent = `· ${fmt(sc.attackers)} biting cells read, ${fmt(sc.triggered)} biting`;
+  // bars: last 40 scans
+  const h = (b.history || []).slice(-40), svg = document.getElementById("bitebars");
+  const W = svg.clientWidth || 400, H = 120, n = Math.max(h.length, 12), bw = (W - 30) / n, max = Math.max(1, ...h.map(r => r[1] + r[2]));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<text x="0" y="10">${max}</text><text x="0" y="${H - 14}">0</text>` + h.map((r, i) => {
+    const x = 30 + i * bw, ha = (H - 22) * r[1] / max, hp = (H - 22) * r[2] / max, y0 = H - 18;
+    return `<rect class="b" x="${x}" y="${y0 - ha}" width="${Math.max(2, bw - 2)}" height="${ha}" rx="2"><title>${clockS(r[0])}: ${r[1]} animal, ${r[2]} plant bites</title></rect>` +
+      `<rect class="p" x="${x}" y="${y0 - ha - hp - (ha && hp ? 2 : 0)}" width="${Math.max(2, bw - 2)}" height="${hp}" rx="2"><title>${clockS(r[0])}: ${r[1]} animal, ${r[2]} plant bites</title></rect>`;
+  }).join("") + (h.length ? `<text x="30" y="${H - 2}">${clockS(h[0][0])}</text><text x="${W}" y="${H - 2}" text-anchor="end">${clockS(h[h.length - 1][0])}</text>` : "");
+  // who bites whom
+  const top = fams.slice(0, 8), maxB = Math.max(1, ...top.map(([, f]) => f.bites));
+  document.getElementById("blist").innerHTML = top.length ? top.map(([id, f]) => {
+    const vic = Object.entries(f.victims || {}).sort((a, c) => c[1] - a[1]).slice(0, 3)
+      .map(([v, k]) => `${v === id ? "own family" : famName(f.victim_names?.[v], v)} ×${k}`).join(", ");
+    return `<li><div style="grid-column:1;grid-row:1"><div class="nm">${famName(f.name, id)}</div><div class="vic">bit ${vic || "–"}</div></div>
+      <div class="num" style="grid-column:2;grid-row:1/3;text-align:right"><b style="font:400 24px var(--serif)">${fmt(f.bites)}</b><div class="vic">${f.energy < 10 ? f.energy.toFixed(1) : fmt(f.energy)} energy stolen</div></div>
+      <div class="trk" style="grid-row:2"><i style="width:${100 * f.bites / maxB}%;background:var(--bite)"></i></div></li>`;
+  }).join("") : `<li class="q">No animal bites caught yet.</li>`;
+  // dots on the map, fading with age
+  const now = Date.now() / 1000;
+  document.getElementById("bitemap").innerHTML = (b.recent || []).map(r =>
+    `<circle class="${r.own ? "own" : ""}" cx="${r.x}" cy="${r.y}" opacity="${(1 - 0.75 * Math.min(1, (now - r.t) / 3600)).toFixed(2)}"/>`).join("");
+}
+
+/* ---------- world picture: cross-fades between two images ---------- */
+const SHOT_S = 30;
+let lastShot = null, latest = null, front = "a";
+function showShot(at) {
+  const next = front === "a" ? "b" : "a";
+  const img = document.getElementById("shot-" + next), old = document.getElementById("shot-" + front);
+  img.onload = () => { img.classList.remove("out"); old.classList.add("out"); front = next; document.getElementById("shot-empty").style.display = "none"; };
+  img.src = "/api/shot.jpg?" + at;
+}
+setInterval(() => {
+  if (!lastShot) return;
+  const age = Date.now() / 1000 - lastShot, k = Math.min(1, age / SHOT_S);
+  document.getElementById("shot-ring").style.strokeDashoffset = (62.83 * (1 - k)).toFixed(2);
+  document.getElementById("shot-next").textContent = k >= 1 ? "next frame due" : `next frame ${Math.ceil(SHOT_S - age)} s`;
+}, 1000);
+
+let lastState = null;
+async function refresh() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    lastState = s; latest = s.latest;
+    const st = document.getElementById("status");
+    st.className = "pill " + (s.connected ? "ok" : "bad");
+    document.getElementById("status-text").textContent = s.connected
+      ? (s.running === false ? "Paused" : "Live") : "Can't reach ALIEN";
+    st.title = s.connected ? `updates every ${s.poll_s} s` : "is ALIEN open, with the MCP server running?";
+    tween(document.getElementById("c-step"), s.latest?.time_step);
+    document.getElementById("hud-step").innerHTML = `STEP ${fmt(s.latest?.time_step)}<br><span style="opacity:.6">${fmt(s.latest?.tps)} STEPS / S</span>`;
+    document.getElementById("c-real").textContent = s.real_time ? s.real_time.split(".")[0] : "–";
+    dietTiles(s.diet); ratios(s); foodWeb(s.diet); drawZones(s.zones); drawBites(s.bites, s.bite_s);
+    if (s.shot_at && s.shot_at !== lastShot) {
+      lastShot = s.shot_at;
+      showShot(s.shot_at);
+      document.getElementById("shot-sub").textContent = `FRAME ${clockS(s.shot_at)}`;
+    }
+  } catch (e) {
+    document.getElementById("status").className = "pill bad";
+    document.getElementById("status-text").textContent = "Dashboard server not running";
+  }
+}
+async function refreshHour() {
+  try { data.hour = await (await fetch("/api/history?range=3600")).json(); } catch (e) { return; }
+  vitals(latest, data.hour.points);
+}
+async function tick() { await refresh(); refreshHour(); }
+function drawAll() { Object.keys(SECTIONS).forEach(n => drawSection(n)); }
+tick(); drawAll(); refreshCreatures();
+setInterval(refreshCreatures, 60000);
+setInterval(tick, 10000);
+// short ranges move quickly, so redraw them often
+setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range !== "all" && +s.range <= 3600) drawSection(n); }), 10000);
+setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range === "all" || +s.range > 3600) drawSection(n); }), 60000);
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { Object.keys(SECTIONS).forEach(n => drawSection(n, false)); if (data.hour) vitals(latest, data.hour.points); famCards(); famDetail(); }, 150); });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# ALIEN world saves and snapshots (hundreds of MB)
+*.sim
+snapshots/
+
+# Python
+__pycache__/
+*.pyc
+
+# logs
+*.log
+
+# dashboard live data, rewritten by the running server
+tools/dashboard/history.csv
+tools/dashboard/profiles.json
+tools/dashboard/zones.json
+tools/dashboard/bites.json
+*.tmp

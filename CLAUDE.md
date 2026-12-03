@@ -1,0 +1,1 @@
+- The ALIEN MCP client connects to `http://127.0.0.1:8765/mcp` by default.

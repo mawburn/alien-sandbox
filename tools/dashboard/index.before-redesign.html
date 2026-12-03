@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stone Pond</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d0e10; --surface: #16171a; --surface-2: #1c1d21; --line: #26272c; --grid: #222327;
+    --text: #ececee; --muted: #9b9da3; --faint: #686a70;
+    --accent: #338ced; --ok: #3fae6a; --bad: #e0614f;
+    /* categorical slots, fixed order */
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); min-height: 100vh;
+         font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+         background:
+           radial-gradient(1200px 500px at 15% -10%, rgba(51, 140, 237, 0.10), transparent 60%),
+           radial-gradient(900px 400px at 95% 0%, rgba(0, 168, 136, 0.06), transparent 60%),
+           var(--bg); }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 28px 32px 48px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+          background: linear-gradient(135deg, #1f3d63, #12463d); border: 1px solid #2c4a6b; }
+  h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  .tagline { color: var(--muted); font-size: 13px; }
+  .clock { display: flex; gap: 28px; align-items: center; }
+  .clock .k { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .clock .v { font-size: 17px; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+          background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); position: relative; }
+  .pill.ok .dot { background: var(--ok); }
+  .pill.ok .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--ok);
+                         opacity: 0; animation: ping 2.4s ease-out infinite; }
+  .pill.bad .dot { background: var(--bad); }
+  @keyframes ping { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
+
+  /* cards and sections */
+  .card { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 12px 32px rgba(0,0,0,0.25); }
+  section { margin-top: 20px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.005em; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 3px; max-width: 760px; }
+  .eyebrow { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+
+  /* hero: picture + vitals */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 20px; }
+  @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } }
+  .shot-card { padding: 0; overflow: hidden; position: relative; }
+  #shot { width: 100%; display: block; aspect-ratio: 1024 / 795; background: #000; object-fit: cover; }
+  .shot-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 18px 14px;
+              background: linear-gradient(transparent, rgba(0,0,0,0.75)); display: flex; justify-content: space-between;
+              align-items: flex-end; font-size: 12px; color: #cfd1d6; }
+  .shot-cap b { font-size: 14px; color: #fff; font-weight: 600; }
+  .vitals { display: grid; grid-template-rows: repeat(4, 1fr); gap: 12px; }
+  .vital { display: grid; grid-template-columns: 1fr 46%; align-items: center; gap: 12px; padding: 16px 18px; }
+  .vital .k { color: var(--muted); font-size: 12px; }
+  .vital .v { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.15; }
+  .vital .n { color: var(--faint); font-size: 12px; }
+  .vital .d { font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .up { color: var(--ok); } .down { color: var(--bad); } .flat { color: var(--faint); }
+  .spark { width: 100%; height: 48px; display: block; overflow: visible; }
+
+  /* range picker */
+  .seg { display: inline-flex; background: #111215; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .seg button { background: transparent; color: var(--muted); border: 0; border-radius: 7px; padding: 5px 11px;
+                font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; transition: background .15s, color .15s; }
+  .seg button:hover { color: var(--text); background: #1d1e22; }
+  .seg button.on { background: #24364f; color: #fff; box-shadow: 0 0 0 1px #3d6aa3 inset; }
+  .seg .sep { width: 1px; background: var(--line); margin: 4px 3px; }
+  .span { color: var(--faint); font-size: 12px; margin-top: 6px; text-align: right; }
+
+  /* diet tiles */
+  .diet-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .diet-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dt { background: #121316; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .dt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c, var(--faint)); }
+  .dt .k { color: var(--muted); font-size: 12px; }
+  .dt .v { font-size: 24px; font-weight: 650; margin-top: 2px; }
+  .dt .n { color: var(--faint); font-size: 12px; }
+  .bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: -4px 0 22px; background: #121316; }
+  .bar span { display: block; height: 100%; transition: width .6s ease; }
+
+  /* charts */
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  .chart { position: relative; }
+  .chart .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .chart h3 { font-size: 13px; font-weight: 600; margin: 0; color: #d6d7db; }
+  .chart .now { color: var(--text); font-size: 13px; font-weight: 600; }
+  .chart .now small { color: var(--faint); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .chart svg { width: 100%; height: 170px; display: block; overflow: visible; margin-top: 6px; }
+  .chart.tall svg { height: 230px; }
+  .chart text { fill: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .chart text.dl { fill: var(--muted); font-size: 11px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .tip { position: absolute; pointer-events: none; background: rgba(24, 25, 29, 0.96); border: 1px solid #34353a;
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; white-space: nowrap; display: none;
+         font-variant-numeric: tabular-nums; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .tip b { font-weight: 650; }
+  .tip .r { display: flex; align-items: center; gap: 6px; }
+  .tip .w { color: var(--faint); margin-top: 4px; }
+
+  /* lineages */
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--faint); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  tbody tr:hover td { background: #1b1c20; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .share { display: inline-block; width: 90px; height: 6px; border-radius: 99px; background: #23252a; vertical-align: middle; margin-left: 10px; overflow: hidden; }
+  .share i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; margin-left: 8px;
+         background: rgba(231, 102, 36, 0.12); border: 1px solid rgba(231, 102, 36, 0.4); color: #f2a77f; }
+  .tag.plant { background: rgba(63, 174, 106, 0.10); border-color: rgba(63, 174, 106, 0.35); color: #8fd3a8; }
+  .empty { color: var(--faint); padding: 24px 0; text-align: center; }
+  details { margin-top: 18px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--grid); padding-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); }
+  summary:hover { color: var(--text); }
+  details p { margin: 8px 0 0; max-width: 820px; }
+  /* families */
+  .fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .fam { background: #121316; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer;
+         transition: border-color .15s, transform .15s, background .15s; position: relative; }
+  .fam:hover { border-color: #3a3c42; transform: translateY(-1px); }
+  .fam.sel { border-color: #3d6aa3; background: #141a22; }
+  .fam .t { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .fam .nm { font-weight: 600; font-size: 14px; }
+  .fam .id { color: var(--faint); font-size: 12px; font-weight: 400; margin-left: 6px; }
+  .kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+          white-space: nowrap; background: color-mix(in srgb, var(--k) 14%, transparent); color: color-mix(in srgb, var(--k) 70%, white);
+          border: 1px solid color-mix(in srgb, var(--k) 45%, transparent); }
+  .fam .mid { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: end; margin: 10px 0 8px; }
+  .fam .big { font-size: 24px; font-weight: 650; line-height: 1.1; }
+  .fam .big small { display: block; color: var(--faint); font-size: 11.5px; font-weight: 400; }
+  .fam .spark { height: 38px; }
+  .fam .meta { color: var(--muted); font-size: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .body { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .cell { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px 2px 5px; border-radius: 6px;
+          background: color-mix(in srgb, var(--ct, #777) 16%, #17181b); border: 1px solid color-mix(in srgb, var(--ct, #777) 40%, transparent);
+          color: #dcdde0; white-space: nowrap; }
+  .cell i { width: 7px; height: 7px; border-radius: 50%; background: var(--ct, #777); font-style: normal; }
+  .cell.diff { outline: 2px dashed #f2c14e; outline-offset: 1px; }
+  .cell.egg::after { content: "◆"; font-size: 8px; color: #f2c14e; margin-left: 2px; }
+  #fam-detail { margin-top: 16px; }
+  .det { background: #121316; border: 1px solid #3d6aa3; border-radius: 12px; padding: 20px; display: grid;
+         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 32px; }
+  @media (max-width: 1000px) { .det { grid-template-columns: 1fr; } }
+  .det h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #d6d7db; }
+  .det .hd { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .det .hd .nm { font-size: 18px; font-weight: 650; }
+  .det .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; grid-column: 1 / -1; }
+  .fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .fact .k { color: var(--faint); font-size: 11px; }
+  .fact .v { font-size: 17px; font-weight: 600; }
+  .fact .n { color: var(--muted); font-size: 11.5px; }
+  .variant { margin-bottom: 12px; }
+  .variant .vl { color: var(--faint); font-size: 11.5px; margin-bottom: 2px; }
+  .hbar { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+  .hbar .lbl { color: var(--muted); }
+  .hbar .trk { height: 8px; background: #1f2024; border-radius: 99px; overflow: hidden; }
+  .hbar .trk i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .hbar .val { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  .list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .list li { padding: 6px 0; border-bottom: 1px solid var(--grid); display: flex; justify-content: space-between; gap: 10px; }
+  .list li:last-child { border-bottom: 0; }
+  .list .q { color: var(--muted); }
+  .note2 { color: var(--faint); font-size: 12px; margin-top: 6px; }
+  .famchart svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  footer { color: var(--faint); font-size: 12px; margin-top: 28px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9cc8f5" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5c3 2.2 3 6.3 0 6.3M21.5 12c-2.2 3-6.3 3-6.3 0M12 21.5c-3-2.2-3-6.3 0-6.3M2.5 12c2.2-3 6.3-3 6.3 0"/></svg></div>
+    <div>
+      <h1>Stone Pond</h1>
+      <div class="tagline">A live ALIEN world · 6,800 × 5,280</div>
+    </div>
+  </div>
+  <div class="clock">
+    <div><div class="k">Time step</div><div class="v num" id="c-step">–</div></div>
+    <div><div class="k">Running for</div><div class="v num" id="c-real">–</div></div>
+    <span id="status" class="pill"><span class="dot"></span><span id="status-text">connecting…</span></span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="card shot-card">
+    <img id="shot" alt="Picture of the whole Stone Pond world">
+    <div class="shot-cap"><div><b>The whole world</b><br><span id="shot-sub">waiting for the first picture…</span></div><div>new picture every 30 s</div></div>
+  </div>
+  <div class="vitals" id="vitals"></div>
+</div>
+
+<section class="card">
+  <div class="head">
+    <div>
+      <div class="eyebrow">World</div>
+      <h2>The world over time</h2>
+      <div class="sub">Short ranges show every reading (one every 10 s). Longer ones average them, so the lines stay smooth.</div>
+    </div>
+    <div>
+      <div class="seg" data-sec="world"></div>
+      <div class="span" id="span-world"></div>
+    </div>
+  </div>
+  <div class="charts" id="world-charts"></div>
+</section>
+
+<section class="card">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Food chain</div>
+      <h2>Who eats what</h2>
+      <div class="sub">Animals (creatures with biting cells), sorted by what their sensors look for. Counted once a minute.</div>
+    </div>
+    <div>
+      <div class="seg" data-sec="diet"></div>
+      <div class="span" id="span-diet"></div>
+    </div>
+  </div>
+  <div class="diet-tiles" id="diet-tiles"></div>
+  <div class="bar" id="diet-bar"></div>
+  <div class="charts" id="diet-charts"></div>
+  <details><summary>How this is worked out</summary>
+    <p>ALIEN doesn't label diets, so this is read from each creature's genome. Plants are colour 7, so a sensor set to colour 7 only
+    is looking for plants, and one set to any other colour is looking for animals. Biting cells attack whatever they touch, so a
+    herbivore will still bite an animal it runs into: this shows what each creature hunts for, not a strict menu.
+    A creature with two sensors (one for plants, one for animals) counts as an omnivore. Blind animals have no sensor at all.</p>
+  </details>
+</section>
+
+<section class="card">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Families</div>
+      <h2>Kinds of creatures</h2>
+      <div class="sub">The largest families (lineages) of plants and animals, plus the largest animal ones. Click one to see its body,
+        its mutants and how it is likely to change. <span id="cr-upd"></span></div>
+    </div>
+    <div class="seg" id="cr-filter">
+      <button data-f="all">All</button><button data-f="animal">Animals</button><button data-f="plant">Plants</button>
+    </div>
+  </div>
+  <div class="fams" id="fams"></div>
+  <div id="fam-detail"></div>
+  <details><summary>What these words mean</summary>
+    <p><b>Family (lineage)</b>: all creatures descended from one ancestor. <b>Variants</b>: how many different genomes the family has right now; every mutation makes a new one.
+    <b>Mutants</b>: parts that only some members have, which means a mutation added them. <b>Generation</b>: how many parents back, on average, to where the family started.
+    <b>Mutation chances</b> come from the genomes themselves, because in this world the mutation rates mutate too; a longer bar means that kind of change happens more often when this family copies itself.</p>
+  </details>
+</section>
+
+<footer>Reads from ALIEN every 10 s · history kept in history.csv</footer>
+</div>
+
+<script>
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString();
+const fmt1 = n => n == null ? "–" : (Math.round(n * 10) / 10).toLocaleString();
+const pct = n => n == null ? "–" : Math.round(n) + "%";
+const clockS = t => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+const RANGES = [["300", "5m"], ["900", "15m"], ["1800", "30m"], ["3600", "1h"], "|", ["21600", "6h"], ["86400", "1d"], ["604800", "1w"], ["all", "All"]];
+const DIET = [
+  { key: "herbivores", name: "Herbivores", color: "--s1", note: "look for plants" },
+  { key: "omnivores", name: "Omnivores", color: "--s2", note: "look for plants and animals" },
+  { key: "carnivores", name: "Carnivores", color: "--s3", note: "look for animals only" },
+  { key: "blind", name: "Blind", color: "--s4", note: "no sensor" },
+];
+const one = (key, name) => [{ key, name, color: "--s1" }];
+const SECTIONS = {
+  world: { def: "900", charts: [
+    { id: "cells", title: "Cells", series: one("cells", "cells"), f: fmt },
+    { id: "food", title: "Food particles", series: one("energy_particles", "food particles"), f: fmt },
+    { id: "lin", title: "Lineages", series: one("lineages", "lineages"), f: fmt },
+    { id: "tps", title: "Speed", unit: "steps / s", series: one("tps", "steps per second"), f: fmt },
+  ]},
+  diet: { def: "21600", charts: [
+    { id: "diet", title: "Animals by diet", series: DIET, f: fmt, tall: true },
+    { id: "share", title: "Share of animals", series: DIET, f: pct, share: true, tall: true },
+    { id: "pa", title: "Plants", series: one("plants", "plants"), f: fmt },
+    { id: "an", title: "Animals", series: one("animals", "animals"), f: fmt },
+  ]},
+};
+const VITALS = [
+  { key: "cells", name: "Cells", note: "all living cells" },
+  { key: "energy_particles", name: "Food particles", note: "energy floating around" },
+  { key: "lineages", name: "Lineages", note: "families of creatures" },
+  { key: "tps", name: "Speed", note: "steps per second" },
+];
+
+function niceTicks(lo, hi, n = 3) {
+  if (hi === lo) { hi = lo + 1; }
+  const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const a = Math.floor(lo / step) * step, out = [];
+  for (let v = a; v <= hi + step * 0.5; v += step) out.push(v);
+  return out;
+}
+function timeLabel(t, span) {
+  const d = new Date(t * 1000);
+  const hm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...(span < 1200 ? { second: "2-digit" } : {}) });
+  return span > 2 * 86400 ? d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + hm : hm;
+}
+function compact(n) {
+  const a = Math.abs(n);
+  return a >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e4 ? Math.round(n / 1e3) + "k" : Math.round(n).toLocaleString();
+}
+
+/* ---------- charts ---------- */
+let uid = 0;
+function makeCharts(el, defs) {
+  el.innerHTML = defs.map(c => `<div class="chart${c.tall ? " tall" : ""}" data-id="${c.id}">
+    <div class="top"><h3>${c.title}</h3><div class="now"></div></div>` +
+    (c.series.length > 1 ? `<div class="legend">${c.series.map(s => `<span><span class="sw" style="background:var(${s.color})"></span>${s.name}</span>`).join("")}</div>` : "") +
+    `<svg></svg><div class="tip"></div></div>`).join("");
+}
+
+function chart(el, data, c, gapS) {
+  let pts = data.filter(p => c.series.some(s => p[s.key] != null));
+  if (c.share) pts = pts.map(p => {
+    const tot = c.series.reduce((a, s) => a + (p[s.key] || 0), 0);
+    const q = { t: p.t, time_step: p.time_step };
+    c.series.forEach(s => q[s.key] = tot ? 100 * (p[s.key] || 0) / tot : null);
+    return q;
+  });
+  const multi = c.series.length > 1;
+  const now = el.querySelector(".now");
+  if (!multi) {
+    const v = pts.length ? pts[pts.length - 1][c.series[0].key] : null;
+    now.innerHTML = v == null ? "" : `${c.f(v)}${c.unit ? `<small>${c.unit}</small>` : ""}`;
+  }
+  const svg = el.querySelector("svg");
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 170, L = 42, R = multi ? 80 : 6, T = 8, B = 20;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (pts.length < 2) { svg.innerHTML = `<text x="${L}" y="${H / 2}">collecting…${c.share || multi || c.id === "pa" || c.id === "an" ? " (diet counts come once a minute)" : ""}</text>`; return; }
+  const ys = pts.flatMap(p => c.series.map(s => p[s.key]).filter(v => v != null));
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (c.share) { lo = 0; hi = 100; }
+  else if (multi) { lo = 0; hi *= 1.08; }
+  else { const pad = (hi - lo) * 0.15 || Math.max(1, hi * 0.05); lo = Math.max(0, lo - pad); hi += pad; }
+  const ticks = niceTicks(lo, hi); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const x0 = pts[0].t, x1 = pts[pts.length - 1].t;
+  const X = t => L + (t - x0) / ((x1 - x0) || 1) * (W - L - R);
+  const Y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
+  const fTick = c.share ? pct : compact;
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` +
+    `<text x="${L - 8}" y="${Y(v) + 3}" text-anchor="end">${fTick(v)}</text>`).join("");
+  const xl = `<text x="${L}" y="${H - 4}">${timeLabel(x0, x1 - x0)}</text>` +
+    `<text x="${W - R}" y="${H - 4}" text-anchor="end">${timeLabel(x1, x1 - x0)}</text>`;
+  let lines = "", areas = "", defs = "", labels = [];
+  c.series.forEach(s => {
+    // runs of points without a long gap (ALIEN closed): one line and one area each
+    const runs = []; let run = [], prev = null;
+    pts.forEach(p => {
+      if (p[s.key] == null) return;
+      if (prev && p.t - prev.t >= gapS) { runs.push(run); run = []; }
+      run.push(p); prev = p;
+    });
+    runs.push(run);
+    const gid = "g" + (++uid);
+    if (!multi) defs += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${s.color})" stop-opacity="0.28"/><stop offset="1" stop-color="var(${s.color})" stop-opacity="0"/></linearGradient>`;
+    runs.filter(r => r.length).forEach(r => {
+      const d = r.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p[s.key]).toFixed(1)).join("");
+      lines += `<path d="${d}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (!multi && r.length > 1) areas += `<path d="${d}L${X(r[r.length - 1].t).toFixed(1)},${H - B}L${X(r[0].t).toFixed(1)},${H - B}Z" fill="url(#${gid})"/>`;
+    });
+    if (multi && prev) labels.push({ y: Y(prev[s.key]), s, v: prev[s.key] });
+  });
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+  const dl = labels.map(l => `<text class="dl" x="${W - R + 8}" y="${l.y + 4}">${l.s.name}</text>`).join("");
+  const last = pts[pts.length - 1];
+  const endDots = c.series.map(s => last[s.key] == null ? "" :
+    `<circle cx="${X(last.t)}" cy="${Y(last[s.key])}" r="3" fill="var(${s.color})" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
+  svg.innerHTML = `<defs>${defs}</defs>` + grid + xl + areas + lines + endDots + dl +
+    `<line class="cross" y1="${T}" y2="${H - B}" stroke="#55575d" stroke-dasharray="3 3" display="none"/>` +
+    c.series.map(s => `<circle class="mark" r="4.5" fill="var(${s.color})" stroke="var(--surface)" stroke-width="2" display="none"/>`).join("") +
+    `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>`;
+  const tip = el.querySelector(".tip"), cross = svg.querySelector(".cross"), marks = [...svg.querySelectorAll(".mark")];
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * (W / r.width);
+    const t = x0 + (mx - L) / (W - L - R) * (x1 - x0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+    const px = X(best.t);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.removeAttribute("display");
+    let topY = H;
+    c.series.forEach((s, i) => {
+      const v = best[s.key];
+      if (v == null) { marks[i].setAttribute("display", "none"); return; }
+      marks[i].setAttribute("cx", px); marks[i].setAttribute("cy", Y(v)); marks[i].removeAttribute("display");
+      topY = Math.min(topY, Y(v));
+    });
+    const when = new Date(best.t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tip.innerHTML = (multi
+      ? c.series.map(s => `<div class="r"><span class="sw" style="background:var(${s.color})"></span><b>${c.f(best[s.key])}</b> ${s.name.toLowerCase()}</div>`).join("")
+      : `<b>${c.f(best[c.series[0].key])}</b> ${c.series[0].name}`) +
+      `<div class="w">${when} · step ${fmt(best.time_step)}</div>`;
+    tip.style.display = "block";
+    const left = px * (r.width / W);
+    tip.style.left = (left + 14 + tip.offsetWidth > r.width ? left - 14 - tip.offsetWidth : left + 14) + "px";
+    tip.style.top = (Math.min(topY * (r.height / H), r.height - tip.offsetHeight) + 30) + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; cross.setAttribute("display", "none"); marks.forEach(m => m.setAttribute("display", "none")); };
+}
+
+function spark(svg, pts, key) {
+  pts = pts.filter(p => p[key] != null);
+  const W = svg.clientWidth || 140, H = svg.clientHeight || 48;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (pts.length < 2) { svg.innerHTML = ""; return; }
+  const ys = pts.map(p => p[key]); let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const x0 = pts[0].t, x1 = pts[pts.length - 1].t;
+  const X = t => (t - x0) / ((x1 - x0) || 1) * (W - 4) + 2, Y = v => 4 + (1 - (v - lo) / (hi - lo)) * (H - 8);
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p[key]).toFixed(1)).join("");
+  const gid = "sp" + (++uid), last = pts[pts.length - 1];
+  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>` +
+    `<path d="${d}L${X(last.t)},${H}L${X(pts[0].t)},${H}Z" fill="url(#${gid})"/>` +
+    `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>` +
+    `<circle cx="${X(last.t)}" cy="${Y(last[key])}" r="2.8" fill="var(--accent)"/>`;
+}
+
+/* ---------- top parts ---------- */
+const vitalsEl = document.getElementById("vitals");
+vitalsEl.innerHTML = VITALS.map(v => `<div class="card vital" data-k="${v.key}"><div>
+  <div class="k">${v.name}</div><div><span class="v num">–</span><span class="d"></span></div><div class="n">${v.note}</div></div>
+  <svg class="spark"></svg></div>`).join("");
+
+function vitals(latest, hourPts) {
+  VITALS.forEach(v => {
+    const el = vitalsEl.querySelector(`[data-k="${v.key}"]`);
+    el.querySelector(".v").textContent = fmt(latest?.[v.key]);
+    const first = hourPts.find(p => p[v.key] != null);
+    const d = el.querySelector(".d");
+    if (first && latest && first[v.key]) {
+      const ch = 100 * (latest[v.key] - first[v.key]) / first[v.key];
+      d.className = "d " + (Math.abs(ch) < 1 ? "flat" : ch > 0 ? "up" : "down");
+      const mins = Math.round((Date.now() / 1000 - first.t) / 60);
+      d.textContent = (ch > 0 ? "▲ " : ch < 0 ? "▼ " : "") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%";
+      d.title = `change since ${mins >= 55 ? "1 hour" : mins + " min"} ago`;
+      el.querySelector(".n").textContent = `${v.note} · vs ${mins >= 55 ? "1 h" : mins + " min"} ago`;
+    } else d.textContent = "";
+    spark(el.querySelector(".spark"), hourPts, v.key);
+  });
+}
+
+function dietTiles(d) {
+  const all = DIET.reduce((a, s) => a + (d?.[s.key] || 0), 0);
+  document.getElementById("diet-tiles").innerHTML =
+    `<div class="dt" style="--c:#3fae6a"><div class="k">Plants</div><div class="v num">${fmt(d?.plants)}</div><div class="n">single-cell creatures</div></div>` +
+    DIET.map(s => `<div class="dt" style="--c:var(${s.color})"><div class="k">${s.name}</div>
+      <div class="v num">${fmt(d?.[s.key])}</div><div class="n">${s.note}${all ? ` · ${Math.round(100 * d[s.key] / all)}%` : ""}</div></div>`).join("");
+  document.getElementById("diet-bar").innerHTML = all ? DIET.map(s =>
+    `<span title="${s.name}: ${fmt(d[s.key])}" style="width:${100 * d[s.key] / all}%;background:var(${s.color})"></span>`).join("") : "";
+}
+
+function lineages(list) {
+  const el = document.getElementById("lineages");
+  if (!list || !list.length) { el.innerHTML = `<div class="empty">no data yet</div>`; return; }
+  const most = Math.max(...list.map(x => x.creatures));
+  el.innerHTML = `<table><thead><tr><th>Lineage</th><th>Creatures</th><th>Cells per creature</th>
+    <th>Genome size</th><th>Generation</th><th>Ever born</th></tr></thead><tbody>` +
+    list.map(x => {
+      const animal = x.average_cells_per_creature > 1.05;
+      return `<tr><td>#${x.lineage_id}<span class="tag${animal ? "" : " plant"}">${animal ? "animal" : "plant"}</span></td>
+        <td>${fmt(x.creatures)}<span class="share"><i style="width:${100 * x.creatures / most}%"></i></span></td>
+        <td>${fmt1(x.average_cells_per_creature)}</td><td>${fmt1(x.average_genome_nodes)}</td>
+        <td>${fmt(x.average_generation)}</td><td>${fmt(x.created_creatures)}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+/* ---------- kinds of creatures ---------- */
+const KIND_COLOR = { plant: "#3fae6a", herbivore: "var(--s1)", omnivore: "var(--s2)", carnivore: "var(--s3)", blind: "var(--s4)" };
+const CELL = {
+  digestor: ["digestor", "#3fae6a", "eats what it touches"], attacker: ["biter", "#e0614f", "bites other creatures"],
+  sensor: ["sensor", "#338ced", "sees nearby creatures"], muscle: ["muscle", "#e7a024", "moves the body"],
+  void: ["empty", "#6c6e73", "a gap, does nothing"], depot: ["storage", "#9887ef", "stores energy"],
+  generator: ["pulse", "#c58af9", "makes rhythm signals"], memory: ["memory", "#9887ef", "remembers signals"],
+  communicator: ["talker", "#5fc3e4", "signals to others"], defender: ["armour", "#a8b0bd", "resists bites"],
+  detonator: ["bomb", "#ff7a59", "explodes"], injector: ["injector", "#e24d8b", "injects its genome into others"],
+  reconnector: ["grabber", "#7fb07f", "sticks to things"], base: ["plain", "#8a8c92", "a plain cell"],
+};
+const cellName = t => (CELL[t] || [t])[0];
+function cellChip(c, diff) {
+  const [nm, col, what] = CELL[c.type] || [c.type, "#777", ""];
+  const extra = c.sees ? ` (sees ${c.sees})` : "";
+  return `<span class="cell${diff ? " diff" : ""}${c.makes_offspring ? " egg" : ""}" style="--ct:${col}" title="${nm}: ${what}${extra}${c.makes_offspring ? " · builds the offspring" : ""}"><i></i>${nm}${c.sees ? " · " + c.sees : ""}</span>`;
+}
+const sig = c => c.type + (c.sees || "") + (c.mode || "");
+
+let crData = null, crFilter = localStorage.getItem("cr-filter") || "all", crSel = null;
+function famSpark(svg, hist) {
+  const pts = (hist || []).map(h => ({ t: h[0], v: h[1] }));
+  spark(svg, pts, "v");
+}
+function famCards() {
+  const el = document.getElementById("fams");
+  if (!crData || !crData.profiles.length) { el.innerHTML = `<div class="empty">The first family profiles arrive within a few minutes of the dashboard starting…</div>`; return; }
+  const list = crData.profiles.filter(p => crFilter === "all" || (crFilter === "plant") === (p.kind_key === "plant"))
+    .sort((a, b) => b.creatures - a.creatures);
+  el.innerHTML = list.map(p => {
+    const v = p.variants[0];
+    const trend = p.history && p.history.length > 1 ? p.history[p.history.length - 1][1] - p.history[0][1] : 0;
+    return `<div class="fam${crSel === p.id ? " sel" : ""}" data-id="${p.id}">
+      <div class="t"><div class="nm">${p.name || "Unnamed"}<span class="id">#${p.id}</span></div>
+        <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${p.kind}</span></div>
+      <div class="mid"><div class="big num">${fmt(p.creatures)}<small>creatures</small></div><svg class="spark"></svg></div>
+      <div class="meta"><span>${fmt(p.genomes)} variants</span><span>${fmt1(p.nodes_mean)} ${p.nodes_mean === 1 ? "cell" : "cells"}</span>${p.generation != null ? `<span>gen ${fmt(p.generation)}</span>` : ""}${p.rare_parts.length ? `<span>${p.rare_parts.length} mutant part${p.rare_parts.length > 1 ? "s" : ""}</span>` : ""}</div>
+      ${v ? `<div class="body">${v.body.map(c => cellChip(c)).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+  list.forEach(p => famSpark(el.querySelector(`[data-id="${p.id}"] .spark`), p.history));
+  el.onclick = e => {
+    const c = e.target.closest(".fam"); if (!c) return;
+    crSel = crSel === +c.dataset.id ? null : +c.dataset.id; famCards(); famDetail();
+    if (crSel) document.getElementById("fam-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+}
+
+function famDetail() {
+  const el = document.getElementById("fam-detail");
+  const p = crData && crData.profiles.find(x => x.id === crSel);
+  if (!p) { el.innerHTML = ""; return; }
+  const n = p.creatures, f = p.first || {};
+  const all = crData.profiles;
+  const maxRate = Math.max(...all.flatMap(x => x.mutation_groups.map(g => g.rate)), 1e-9);
+  const base = p.variants[0]?.body || [];
+  const bodyKey = v => v.body.map(sig).join("|") + v.genes.length;
+  const shown = p.variants.filter((v, i) => i === 0 || bodyKey(v) !== bodyKey(p.variants[0]));
+  const same = p.variants.length - shown.length;
+  const sameNote = same ? `<div class="note2" style="margin:-4px 0 12px">${same} other variant${same > 1 ? "s" : ""} checked ${same > 1 ? "have" : "has"} the same body: ${same > 1 ? "they differ" : "it differs"} inside, in brain wiring, cell settings or mutation rates.</div>` : "";
+  const variants = shown.map((v, i) => {
+    const diffs = v.body.map((c, j) => i > 0 && (!base[j] || sig(base[j]) !== sig(c)));
+    const extra = i > 0 && v.body.length < base.length ? ` · ${base.length - v.body.length} cell${base.length - v.body.length > 1 ? "s" : ""} shorter` : "";
+    return `<div class="variant"><div class="vl">${i === 0 ? "A typical member" : "Another variant"}${v.genes.length > 1 ? ` · ${v.genes.length} genes` : ""}${extra}</div>
+      <div class="body">${v.body.map((c, j) => cellChip(c, diffs[j])).join("")}</div></div>`;
+  }).join("") + sameNote;
+  const parts = Object.entries(p.parts_per_creature).filter(([t, c]) => c >= 0.05).map(([t, c]) =>
+    `<div class="hbar"><span class="lbl">${cellName(t)}</span><span class="trk"><i style="width:${Math.min(100, 100 * c / Math.max(...Object.values(p.parts_per_creature)))}%;background:${(CELL[t] || [0, "#777"])[1]}"></i></span><span class="val">${fmt1(c)}</span></div>`).join("");
+  const rare = p.rare_parts.length ? `<ul class="list">${p.rare_parts.map(r =>
+    `<li><span>${cellName(r.type)} <span class="q">· ${(CELL[r.type] || [0, 0, ""])[2]}</span></span><span class="num">about ${fmt(r.creatures_est)} <span class="q">(${r.share < 0.01 ? "<1" : Math.round(100 * r.share)}%)</span></span></li>`).join("")}</ul>`
+    : `<div class="note2">${p.kind_key === "plant" ? "Every member has the same one-cell body. Plant variants differ inside: in how they react, how fast they reproduce and how fast they mutate." : "No mutant parts right now: every member has the same kinds of cells."}</div>`;
+  const moves = p.moves.length ? p.moves.map(m => `${m.text} <span class="q">(${fmt(m.count)} muscles)</span>`).join(", ")
+    : (p.kind_key === "plant" ? "doesn't move, drifts with the water" : "no muscles, drifts");
+  const sensors = base.filter(c => c.type === "sensor").map(c => c.sees);
+  const sees = sensors.length ? sensors.map(s => `looks for ${s}`).join(" and ") : "has no sensor";
+  const grow = f.nodes_mean != null && p.nodes_mean != null ? p.nodes_mean - f.nodes_mean : null;
+  const since = p.first_seen ? new Date(p.first_seen * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const rates = p.mutation_groups.filter(g => g.name !== "Colour" || g.rate > 0).map(g =>
+    `<div class="hbar"><span class="lbl">${g.name}</span><span class="trk"><i style="width:${100 * g.rate / maxRate}%"></i></span><span class="val">${(g.rate * 1000).toFixed(1)}</span></div>`).join("");
+  el.innerHTML = `<div class="det">
+    <div class="hd"><div><span class="nm">${p.name || "Unnamed"}</span> <span class="id" style="color:var(--faint)">family #${p.id}</span></div>
+      <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${p.kind}</span></div>
+    <div class="facts">
+      <div class="fact"><div class="k">Alive now</div><div class="v num">${fmt(n)}</div><div class="n">creatures</div></div>
+      <div class="fact"><div class="k">Variants</div><div class="v num">${fmt(p.genomes)}</div><div class="n">different genomes</div></div>
+      <div class="fact"><div class="k">Body size</div><div class="v num">${fmt1(p.nodes_mean)}</div><div class="n">cells · ${p.nodes_min === p.nodes_max ? "all the same" : `${p.nodes_min} to ${p.nodes_max}`}</div></div>
+      <div class="fact"><div class="k">Generation</div><div class="v num">${fmt(p.generation)}</div><div class="n">${p.ever_born ? fmt(p.ever_born) + " ever born" : "parents back"}</div></div>
+      <div class="fact"><div class="k">Since ${since || "first seen"}</div><div class="v num">${grow == null ? "–" : (grow >= 0 ? "+" : "") + grow.toFixed(2)}</div><div class="n">change in body size</div></div>
+    </div>
+    <div>
+      <h3>Body plan</h3>${variants}
+      <div class="note2">Dashed outline: a cell that differs from the typical member. ◆ marks the cell that builds the offspring.</div>
+      <h3 style="margin-top:18px">How it lives</h3>
+      <ul class="list"><li><span class="q">Moves</span><span>${moves}</span></li><li><span class="q">Senses</span><span>${sees}</span></li>
+        <li><span class="q">Reproduces</span><span>${p.offspring_every ? `tries every ~${Math.round(p.offspring_every)} steps` : "–"}</span></li></ul>
+      <h3 style="margin-top:18px">Members over time</h3><div class="famchart chart"><div class="now" style="display:none"></div><svg></svg><div class="tip"></div></div>
+    </div>
+    <div>
+      <h3>Cells per creature</h3>${parts}
+      <h3 style="margin-top:18px">Mutants: parts only some have</h3>${rare}
+      <h3 style="margin-top:18px">Mutation chances <span class="q" style="font-weight:400;color:var(--faint)">· per 1,000 copies of a cell or gene; bars compare all families</span></h3>${rates}
+      <div class="note2">Total ${(p.mutation_total * 1000).toFixed(0)} per 1,000${f.mutation_total ? `, ${p.mutation_total >= f.mutation_total ? "up" : "down"} from ${(f.mutation_total * 1000).toFixed(0)} when first seen` : ""}.</div>
+    </div>
+  </div>`;
+  const pts = (p.history || []).map(h => ({ t: h[0], time_step: null, creatures: h[1] }));
+  chart(el.querySelector(".famchart"), pts, { id: "fam", title: "Members", series: one("creatures", "creatures"), f: fmt }, 1200);
+}
+
+async function refreshCreatures() {
+  try { crData = await (await fetch("/api/creatures")).json(); } catch (e) { return; }
+  document.getElementById("cr-upd").textContent = crData.updated
+    ? `Updated ${new Date(crData.updated * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, every ${Math.round(crData.every_s / 60)} min.` : "";
+  famCards(); famDetail();
+}
+(() => {
+  const seg = document.getElementById("cr-filter");
+  const mark = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === crFilter));
+  mark();
+  seg.onclick = e => { const b = e.target.closest("button"); if (!b) return; crFilter = b.dataset.f; localStorage.setItem("cr-filter", crFilter); mark(); famCards(); };
+})();
+
+/* ---------- sections with their own time range ---------- */
+const data = {};
+for (const [name, sec] of Object.entries(SECTIONS)) {
+  sec.range = localStorage.getItem("range-" + name) || sec.def;
+  sec.el = document.getElementById(name + "-charts");
+  makeCharts(sec.el, sec.charts);
+  const seg = document.querySelector(`.seg[data-sec="${name}"]`);
+  seg.innerHTML = RANGES.map(r => r === "|" ? `<span class="sep"></span>` : `<button data-r="${r[0]}">${r[1]}</button>`).join("");
+  const mark = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === sec.range));
+  mark();
+  seg.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    sec.range = b.dataset.r; localStorage.setItem("range-" + name, sec.range); mark(); drawSection(name);
+  };
+}
+
+async function drawSection(name, refetch = true) {
+  const sec = SECTIONS[name];
+  try { if (refetch || !data[name]) data[name] = await (await fetch("/api/history?range=" + sec.range)).json(); } catch (e) { return; }
+  const h = data[name], p = h.points;
+  const gap = Math.max(name === "diet" ? 240 : 60, 3 * h.bucket_s);
+  sec.charts.forEach(c => chart(sec.el.querySelector(`[data-id="${c.id}"]`), p, c, gap));
+  const span = p.length > 1 ? p[p.length - 1].t - p[0].t : 0;
+  document.getElementById("span-" + name).textContent = p.length > 1
+    ? `${timeLabel(p[0].t, span)} – ${timeLabel(p[p.length - 1].t, span)}` +
+      (h.bucket_s > 15 ? ` · points average ${h.bucket_s >= 120 ? Math.round(h.bucket_s / 60) + " min" : Math.round(h.bucket_s) + " s"}` : " · every reading")
+    : "collecting…";
+}
+
+let lastShot = null, latest = null;
+async function refresh() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    latest = s.latest;
+    const st = document.getElementById("status");
+    st.className = "pill " + (s.connected ? "ok" : "bad");
+    document.getElementById("status-text").textContent = s.connected
+      ? (s.running === false ? "Paused" : "Live") : "Can't reach ALIEN";
+    st.title = s.connected ? `updates every ${s.poll_s} s` : "is ALIEN open, with the MCP server running?";
+    document.getElementById("c-step").textContent = fmt(s.latest?.time_step);
+    document.getElementById("c-real").textContent = s.real_time ? s.real_time.split(".")[0] : "–";
+    dietTiles(s.diet);
+    if (s.shot_at && s.shot_at !== lastShot) {
+      lastShot = s.shot_at;
+      document.getElementById("shot").src = "/api/shot.jpg?" + s.shot_at;
+      document.getElementById("shot-sub").textContent = `taken ${clockS(s.shot_at)}`;
+    }
+  } catch (e) {
+    document.getElementById("status").className = "pill bad";
+    document.getElementById("status-text").textContent = "Dashboard server not running";
+  }
+}
+async function refreshHour() {
+  try { data.hour = await (await fetch("/api/history?range=3600")).json(); } catch (e) { return; }
+  vitals(latest, data.hour.points);
+}
+async function tick() { await refresh(); refreshHour(); }
+// short ranges move quickly, so redraw them often
+function drawAll() { Object.keys(SECTIONS).forEach(n => drawSection(n)); }
+tick(); drawAll(); refreshCreatures();
+setInterval(refreshCreatures, 60000);
+setInterval(tick, 10000);
+setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range !== "all" && +s.range <= 3600) drawSection(n); }), 10000);
+setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range === "all" || +s.range > 3600) drawSection(n); }), 60000);
+window.addEventListener("resize", () => { Object.keys(SECTIONS).forEach(n => drawSection(n, false)); if (data.hour) vitals(latest, data.hour.points); });
+</script>
+</body>
+</html>
