@@ -25,6 +25,7 @@ import time
 PLANT_COLOR = 7
 REACH = 3.0                    # attack radius 2, plus a little for movement between find and inspect
 RECENT_S = 3600
+LOG_S = 7 * 86400              # per-family bite log kept this long (for carnivore emergence)
 
 
 def _find(alien, x, y, r):
@@ -72,7 +73,9 @@ class Bites:
         self.data.pop("pending", None)
 
     def public(self):
-        return self.data
+        """Everything but the per-family logs (they are only for pressure.py and would bloat /api/state)."""
+        return {**self.data, "families": {k: {x: y for x, y in f.items() if x != "log"}
+                                          for k, f in self.data.get("families", {}).items()}}
 
     def _victim(self, alien, attacker_id, x, y):
         """The nearest cell of another creature within reach of the attacker, in one fresh snapshot."""
@@ -106,6 +109,7 @@ class Bites:
 
         triggered = 0
         plant_bites, animal_bites, unknown = 0, [], 0
+        plant_by_family = {}           # attacker family -> plant bites this scan
         for i in range(0, len(attackers), 20):
             res = alien.call("inspect_objects", {"ids": attackers[i:i + 20], "complete": True})
             landed = []
@@ -126,6 +130,7 @@ class Bites:
                     unknown += 1
                 elif v.get("color") == PLANT_COLOR:
                     plant_bites += 1
+                    plant_by_family[lin] = plant_by_family.get(lin, 0) + 1
                 else:
                     victims.append((ob, lin, energy, v))
             if victims:
@@ -151,7 +156,21 @@ class Bites:
             f["victims"][vkey] = f["victims"].get(vkey, 0) + 1
             f["victim_names"][vkey] = name(b["victim"])
             self.data["recent"].append({"t": round(now), "x": b["x"], "y": b["y"], "family": lid,
-                                        "own": b["victim"] is not None and b["victim"] == b["family"]})
+                                        "own": b["victim"] is not None and b["victim"] == b["family"],
+                                        "victim": str(b["victim"]) if b["victim"] is not None else None})
+
+        # per family: plant bites too, and a log of this scan's bites, so a family drifting from plants
+        # to meat shows up (pressure.py turns it into the carnivore-emergence view)
+        animal_by_family = {}
+        for b in animal_bites:
+            animal_by_family[b["family"]] = animal_by_family.get(b["family"], 0) + 1
+        for lin in set(animal_by_family) | set(plant_by_family):
+            lid = str(lin) if lin is not None else "other"
+            f = fams.setdefault(lid, {"bites": 0, "energy": 0.0, "victims": {}, "victim_names": {}})
+            f.setdefault("name", name(lin))
+            pb = plant_by_family.get(lin, 0)
+            f["plant_bites"] = f.get("plant_bites", 0) + pb
+            f["log"] = [e for e in f.get("log", []) if e[0] > now - LOG_S] + [[round(now), animal_by_family.get(lin, 0), pb]]
 
         self.data["recent"] = [r for r in self.data["recent"] if r["t"] > now - RECENT_S][-3000:]
         self.data["scan"] = {"attackers": len(attackers), "triggered": triggered,

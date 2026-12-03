@@ -19,7 +19,7 @@
     --ok: #3fd18a; --bad: #ef6b5a;
     /* categorical slots, fixed order (validated dark steps) */
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --bite: #ff5c7a;
-    --plant: #3fae6a;
+    --plant: #3fae6a; --red: #ff3b3b; --pink: #ff4fb0; --yel: #9d4edd; --blu: #3d7bff;
     --radius: 18px;
     --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
     --sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -215,6 +215,60 @@
   .bar span { display: block; height: 100%; transition: width .8s ease; }
 
   /* ---------- food web + hunting zones ---------- */
+  /* predator pressure */
+  .pr-top { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr); gap: 18px; margin-bottom: 18px; }
+  .pr-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 18px; }
+  @media (max-width: 1000px) { .pr-top, .pr-wrap { grid-template-columns: 1fr; } }
+  .gauge { display: flex; flex-direction: column; gap: 10px; }
+  .gauge .big { font: 400 54px/1 var(--serif); letter-spacing: -0.02em; }
+  .gauge .big small { font: 12px var(--mono); color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+  .gauge .lvl { align-self: flex-start; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; padding: 4px 10px; border-radius: 99px;
+                color: var(--lc); border: 1px solid color-mix(in srgb, var(--lc) 55%, transparent); background: color-mix(in srgb, var(--lc) 12%, transparent); }
+  .gauge .meter { position: relative; height: 10px; border-radius: 99px; background: linear-gradient(90deg, #2c7a6b, #d2a405 55%, var(--bite)); opacity: .9; }
+  .gauge .meter i { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px #fff; }
+  .gauge .meter b { position: absolute; top: -3px; width: 2px; height: 16px; margin-left: -1px; background: rgba(255,255,255,.45); }
+  .gauge .mk { display: flex; justify-content: space-between; color: var(--faint); font: 10.5px var(--mono); }
+  .gauge .facts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .pr-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .pr-charts { grid-template-columns: 1fr; } }
+  .prmap { position: relative; width: 100%; aspect-ratio: 6800 / 5280; border-radius: 12px; overflow: hidden; background: #000; }
+  .prmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .prmap .cellr { cursor: default; transition: fill-opacity .3s; }
+  .prmap .cellr:hover { stroke: #fff; stroke-opacity: .8; }
+  .prmap text { fill: #fff; font: 600 120px var(--sans); paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: 18px; pointer-events: none; }
+  .prmap text.s { font: 500 78px var(--mono); fill: rgba(255,255,255,.8); }
+  .prkey { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--faint); font: 11px var(--mono); }
+  .prkey { flex-wrap: wrap; }
+  .prkey .bin { display: inline-flex; align-items: center; gap: 5px; }
+  .prkey .bin i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); border: 1px solid rgba(255,255,255,.25); }
+  .prmap text.dk { fill: #111; stroke: rgba(255,255,255,.35); }
+  /* carnivores emerging */
+  .cv-top { display: grid; grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.7fr); gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 1000px) { .cv-top { grid-template-columns: 1fr; } }
+  .cv-stats { display: flex; flex-direction: column; gap: 14px; }
+  .cv-stats .v { font: 400 40px/1 var(--serif); } .cv-stats .n { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .cvlist li { grid-template-columns: 1fr auto; }
+  .cvlist .split { grid-column: 1 / -1; height: 8px; border-radius: 99px; overflow: hidden; display: flex; background: rgba(255,255,255,.05); }
+  .cvlist .split i { display: block; height: 100%; }
+  .cvlist .dietb { font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; padding: 3px 8px; border-radius: 99px;
+                   color: var(--dc); border: 1px solid color-mix(in srgb, var(--dc) 55%, transparent); white-space: nowrap; }
+  .cvlist .new { color: #111; background: var(--bite); border-radius: 99px; padding: 1px 7px; font: 700 10px var(--mono); margin-left: 6px; }
+  /* booms and die-offs */
+  .ev-rows { width: 100%; display: block; }
+  .ev-rows text { fill: var(--faint); font: 10.5px var(--mono); }
+  .ev-rows .nm { fill: #dde5e4; font: 500 12.5px var(--sans); }
+  .ev-rows .sub { fill: var(--faint); font: 10px var(--mono); }
+  .ev-rows .val { fill: #dde5e4; font: 500 12px var(--mono); }
+  .ev-rows .mk { font: 700 13px var(--sans); paint-order: stroke; stroke: #0b1112; stroke-width: 3px; }
+  .ev-rows .row:hover .bg { fill: rgba(255,255,255,.035); }
+  .evkey { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font: 11px var(--mono); margin: 0 0 10px; }
+  .evkey span { display: inline-flex; align-items: center; gap: 6px; }
+  #ev-list li { grid-template-columns: 30px minmax(0, 1fr) 120px; align-items: center; }
+  #ev-list { max-height: 520px; overflow-y: auto; }
+  .evlist .ic { font: 700 15px var(--sans); text-align: center; color: var(--ec); }
+  .evlist .when { color: var(--faint); font: 11px var(--mono); }
+  .evlist svg { width: 120px; height: 30px; }
+  .evlist li.hl { background: rgba(255,255,255,.04); }
   .web-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 18px; }
   @media (max-width: 1000px) { .web-wrap { grid-template-columns: 1fr; } }
   .panel { background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: relative; }
@@ -308,6 +362,17 @@
   .cell.egg::after { content: "◆"; font-size: 8px; color: #f2c14e; margin-left: 2px; }
   .empty { color: var(--faint); padding: 28px 0; text-align: center; font: 12px var(--mono); }
   #fam-detail { margin-top: 16px; }
+  .csw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c);
+        border: 1px solid rgba(255, 255, 255, 0.35); vertical-align: 1px; margin-right: 7px; flex: none; }
+  .det .look { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 18px; align-items: center; }
+  @media (max-width: 800px) { .det .look { grid-template-columns: 1fr; } }
+  .snap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; aspect-ratio: 4 / 3; }
+  .snap img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .snap .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font: 11px var(--mono); color: #dde5e4;
+               background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .snap .cap button { font: 11px var(--mono); color: inherit; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; cursor: pointer; }
+  .snap .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font: 12px var(--mono); text-align: center; padding: 16px; }
+  .cols { display: flex; flex-wrap: wrap; gap: 6px 12px; font: 12px var(--mono); color: var(--muted); }
   .det { background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(92, 224, 207, 0.35); border-radius: 18px; padding: 24px; display: grid;
          grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px 34px; animation: rise .5s cubic-bezier(.2, .7, .2, 1); }
   @media (max-width: 1000px) { .det { grid-template-columns: 1fr; } }
@@ -527,6 +592,92 @@
   </details>
 </section>
 
+<section class="card" id="pressure">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Predator pressure</div>
+      <h2>How hard animals are <i>hunted</i></h2>
+      <div class="sub">Animal-on-animal bites caught in the act, scaled by how many animals there are: bites per 1,000 animals in each 3-minute scan.
+        Higher means any one animal is more likely to be bitten. <span id="pr-upd"></span></div>
+    </div>
+  </div>
+  <div class="pr-top">
+    <div class="panel gauge" id="pr-gauge"><div class="q" style="color:var(--faint);font:11px var(--mono)">Waiting for the first bite scans…</div></div>
+    <div class="panel"><div class="pr-charts" id="pr-charts"></div></div>
+  </div>
+  <div class="pr-wrap">
+    <div class="panel">
+      <h3>Where the pressure is · last hour</h3>
+      <div class="prmap"><svg id="pr-map" viewBox="0 0 6800 5280" preserveAspectRatio="none" role="img" aria-label="Predator pressure by region"></svg></div>
+      <div class="prkey" id="pr-key"></div>
+    </div>
+    <div class="panel">
+      <h3>Most hunted families</h3>
+      <ul class="zlist blist" id="pr-victims"><li class="q">No animal bites caught yet.</li></ul>
+    </div>
+  </div>
+  <details><summary>How predator pressure is measured</summary>
+    <p>Every 3 minutes the bite scan (see <b>Bites caught in the act</b> above) reads every biting cell near animals and counts the ones that just bit
+    another animal. Dividing by the number of animals at that moment gives <b>bites per 1,000 animals</b>, so a big population doesn't look like more
+    pressure just because there are more of them. The meter ranks the last 6 hours against every scan of the past week: the middle line is a typical scan, and the
+    mark sits further right the more scans it beats. <b>Hunters per 100 animals</b> counts animals whose sensors look for other animals (omnivores and carnivores).</p>
+    <p>The map uses the last hour of bites in each region of the hunting-zone grid, divided by the animals counted there; regions with fewer than 10 animals are left grey, since one bite there would look huge. <b>Most hunted</b> adds up the bites
+    each family received since the bite log started; <b>per 1,000 members</b> divides by its current size, so a small family bitten often ranks as
+    hunted harder than a big one bitten a little.</p>
+  </details>
+</section>
+
+<section class="card" id="carnivores">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Carnivores</div>
+      <h2>Watching for <i>meat eaters</i></h2>
+      <div class="sub">Two signs that carnivores are emerging: creatures whose sensors look only for animals, and families whose caught bites
+        move from plants to other animals. <span id="cv-upd"></span></div>
+    </div>
+  </div>
+  <div class="cv-top">
+    <div class="panel cv-stats" id="cv-stats"><div class="q" style="color:var(--faint);font:11px var(--mono)">Loading…</div></div>
+    <div class="panel"><div class="pr-charts" id="cv-charts"></div></div>
+  </div>
+  <div class="panel">
+    <h3>Diet by family, from their bites</h3>
+    <ul class="zlist cvlist" id="cv-fams"></ul>
+  </div>
+  <details><summary>How carnivores are spotted</summary>
+    <p><b>Carnivores by sensor</b>: creatures with a sensor that looks for animal colours but not the plant colour (counted every minute).
+    <b>Bites on animals</b>: of all bites caught in each scan, the share that hit an animal rather than a plant.
+    <b>Diet by family</b>: every scan records, per family, how many of its caught bites hit plants and how many hit animals. Once a family has at least
+    5 caught bites it gets a diet: under 20% meat is a grazer, 20–50% mixed, 50–80% mostly meat, 80% or more carnivore. The share uses the last 6 hours
+    when there are enough bites, otherwise everything since logging began. <b>Turning carnivore</b> marks a family that is at least half meat now and
+    has moved toward meat by 15 points or more compared with the 6–48 hours before (or is new).</p>
+  </details>
+</section>
+
+<section class="card" id="events">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Booms and die-offs</div>
+      <h2>Explosions and <i>extinctions</i></h2>
+      <div class="sub">Families that suddenly multiplied, crashed or died out. Hover the rows to read the numbers; the full list is below.
+        <span id="ev-upd"></span></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="seg" id="ev-filter"><button data-f="animal">Animals</button><button data-f="plant">Plants</button><button data-f="group">Groups</button><button data-f="all">All</button></div>
+    <div class="seg" id="ev-range"><button data-r="86400">24 h</button><button data-r="259200">3 days</button><button data-r="604800">Week</button></div></div>
+  </div>
+  <div class="panel">
+    <div class="evkey"><span>Each row is one family's population over time, scaled to its own peak.</span>
+      <span><b style="color:#3fbf9f">▲</b> boom</span><span><b style="color:#f2b33a">▼</b> collapse</span><span><b style="color:var(--bite)">✕</b> died out</span>
+      <span style="color:var(--faint)">hover to read the numbers</span></div>
+    <svg class="ev-rows" id="ev-rows" role="img" aria-label="Population of families with booms and die-offs over time"></svg>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3>What happened</h3>
+    <ul class="zlist evlist" id="ev-list"><li class="q" style="display:block">Loading…</li></ul>
+  </div>
+</section>
+
 <footer>READS FROM ALIEN EVERY 10 S · HISTORY KEPT IN HISTORY.CSV</footer>
 </div>
 
@@ -561,6 +712,12 @@ const DIET = [
   { key: "carnivores", name: "Carnivores", color: "--s3", note: "look for animals only" },
   { key: "blind", name: "Eyeless biters", color: "--s4", note: "no sensor: bite what they bump into" },
 ];
+const SEEDED = [
+  { key: "red_hunters", name: "Red hunters", color: "--red" },
+  { key: "pink_herbivores", name: "Pink herbivores", color: "--pink" },
+  { key: "yellow_omnivores", name: "Purple omnivores", color: "--yel" },
+  { key: "blue_omnivores", name: "Blue omnivores (2 muscles)", color: "--blu" },
+];
 const one = (key, name, color = "--glow") => [{ key, name, color }];
 const SECTIONS = {
   world: { def: "900", charts: [
@@ -572,6 +729,7 @@ const SECTIONS = {
   diet: { def: "21600", charts: [
     { id: "diet", title: "Animals by diet", series: DIET, f: fmt, tall: true },
     { id: "share", title: "Share of animals", series: DIET, f: pct, share: true, tall: true },
+    { id: "seeded", title: "Animals by colour", series: SEEDED, f: fmt, tall: true },
     { id: "pa", title: "Plants", series: one("plants", "plants", "--plant"), f: fmt },
     { id: "an", title: "Animals", series: one("animals", "animals", "--s2"), f: fmt },
   ]},
@@ -737,6 +895,7 @@ tilesEl.innerHTML = TILES.map((v, i) => `<div class="card tile rise" style="--i:
 
 function vitals(latest, hourPts) {
   document.querySelectorAll("[data-k]").forEach(el => {
+    if (!el.querySelector(".v")) return;          // e.g. the energy family filter buttons also use data-k
     const key = el.dataset.k;
     tween(el.querySelector(".v"), latest?.[key]);
     const first = hourPts.find(p => p[key] != null);
@@ -837,6 +996,13 @@ function glyph(body, h = 84, seed = 1) {
   return `<svg class="glyph" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid meet" style="height:${h}px"><g class="body">${bone}${cells}</g></svg>`;
 }
 
+/* the colours ALIEN draws this family in: [[hex, share], ...], most common first */
+function famColors(p) {
+  const pal = crData?.palette || [], tot = Object.values(p.colors || {}).reduce((a, b) => a + b, 0) || 1;
+  return Object.entries(p.colors || {}).sort((a, b) => b[1] - a[1]).map(([c, n]) => [pal[+c] || "#777", n / tot, +c]);
+}
+const swatch = (hex, title) => `<span class="csw" style="--c:${hex}" title="${title || hex}"></span>`;
+
 let crData = null, crFilter = localStorage.getItem("cr-filter") || "all", crSel = null;
 function famSpark(svg, hist, key) {
   const pts = (hist || []).map(h => ({ t: h[0], v: h[1] }));
@@ -850,7 +1016,7 @@ function famCards() {
   el.innerHTML = list.map(p => {
     const v = p.variants[0];
     return `<div class="fam${crSel === p.id ? " sel" : ""}" data-id="${p.id}" tabindex="0" role="button" aria-pressed="${crSel === p.id}">
-      <div class="t"><div class="nm">${p.name || "Unnamed"}<span class="id">#${p.id}</span></div>
+      <div class="t"><div class="nm">${famColors(p).slice(0, 1).map(([h, , c]) => swatch(h, `drawn in colour ${c} (${h})`)).join("")}${p.name || "Unnamed"}<span class="id">#${p.id}</span></div>
         <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${kindLabel(p.kind)}</span></div>
       ${v ? glyph(v.body, 84, p.id % 7) : ""}
       <div class="mid"><div class="big num">${fmt(p.creatures)}<small>creatures</small></div><svg class="spark"></svg></div>
@@ -901,7 +1067,13 @@ function famDetail() {
   el.innerHTML = `<div class="det">
     <div class="hd"><div><div class="eyebrow">Family #${p.id}</div><span class="nm">${p.name || "Unnamed"}</span></div>
       <span class="kind" style="--k:${KIND_COLOR[p.kind_key]}">${kindLabel(p.kind)}</span></div>
-    <div class="hero-glyph">${glyph(base, 160, p.id % 7)}</div>
+    <div class="look">
+      <div><div class="hero-glyph">${glyph(base, 160, p.id % 7)}</div>
+        <div class="cols">${famColors(p).map(([h, f, c]) => `<span>${swatch(h)}colour ${c} · ${h}${f < 0.995 ? ` · ${f < 0.01 ? "<1" : Math.round(100 * f)}% of cells` : ""}</span>`).join("")}</div>
+        <div class="note2" style="margin-top:6px">The drawing above is the genome; on the right is the map where a group of them is right now. ALIEN tints each family a little, so members look close to, not exactly, the swatch.</div></div>
+      <div class="snap" id="snap"><div class="msg">Finding a group on the map…</div>
+        <div class="cap"><span id="snap-cap">live · family #${p.id}</span><button type="button" id="snap-new">New shot</button></div></div>
+    </div>
     <div class="facts">
       <div class="fact"><div class="k">Alive now</div><div class="v num">${fmt(n)}</div><div class="n">creatures</div></div>
       <div class="fact"><div class="k">Variants</div><div class="v num">${fmt(p.genomes)}</div><div class="n">different genomes</div></div>
@@ -924,8 +1096,35 @@ function famDetail() {
       <div class="note2">Bars compare all families. Total ${(p.mutation_total * 1000).toFixed(0)} per 1,000${f.mutation_total ? `, ${p.mutation_total >= f.mutation_total ? "up" : "down"} from ${(f.mutation_total * 1000).toFixed(0)} when first seen` : ""}.</div>
     </div>
   </div>`;
+  famSnap(p.id);
   const pts = (p.history || []).map(h => ({ t: h[0], time_step: null, creatures: h[1] }));
   chart(el.querySelector(".famchart"), pts, { id: "fam", title: "Members", series: one("creatures", "creatures", p.kind_key === "plant" ? "--plant" : "--s2"), f: fmt }, 1200);
+}
+
+/* live close-up of a member; kept across the 5-minute refreshes unless asked for a new one */
+const snapUrl = {};
+async function famSnap(id, fresh) {
+  const box = document.getElementById("snap");
+  if (!box) return;
+  document.getElementById("snap-new").onclick = e => { e.stopPropagation(); famSnap(id, true); };
+  const msg = box.querySelector(".msg"), cap = document.getElementById("snap-cap");
+  let img = box.querySelector("img");
+  if (!img) { img = document.createElement("img"); box.prepend(img); }
+  img.alt = `A group of family #${id} on the map`;
+  if (!fresh && snapUrl[id]) { img.src = snapUrl[id].url; cap.textContent = snapUrl[id].cap; msg.style.display = "none"; return; }
+  msg.textContent = "Finding a group on the map…"; msg.style.display = ""; img.style.visibility = "hidden";
+  try {
+    const r = await fetch(`/api/creature.jpg?id=${id}${fresh ? "&fresh=1" : ""}`);
+    if (!r.ok) throw new Error();
+    const n = +r.headers.get("X-Members") || 0;
+    if (snapUrl[id]) URL.revokeObjectURL(snapUrl[id].url);
+    snapUrl[id] = { url: URL.createObjectURL(await r.blob()),
+                    cap: `live · ${n > 1 ? `about ${fmt(n)} of family #${id} here` : `family #${id}`}` };
+    if (crSel !== id) return;
+    img.src = snapUrl[id].url; img.style.visibility = ""; cap.textContent = snapUrl[id].cap; msg.style.display = "none";
+  } catch (e) {
+    if (crSel === id) msg.textContent = "No living member found right now.";
+  }
 }
 
 async function refreshCreatures() {
@@ -1209,6 +1408,232 @@ function drawBites(b, every) {
     `<circle class="${r.own ? "own" : ""}" cx="${r.x}" cy="${r.y}" opacity="${(1 - 0.75 * Math.min(1, (now - r.t) / 3600)).toFixed(2)}"/>`).join("");
 }
 
+/* ---------- predator pressure ---------- */
+let prData = null, prAt = null;
+function prLevel(v, all) {
+  if (v == null || !all.length) return { pct: null, name: "Not enough data", c: "var(--faint)" };
+  const pct = all.filter(x => x <= v).length / all.length;
+  return pct < 0.25 ? { pct, name: "Low", c: "#3fbf9f" } : pct < 0.6 ? { pct, name: "Normal", c: "#9fc7c0" }
+       : pct < 0.85 ? { pct, name: "High", c: "#f2b33a" } : { pct, name: "Very high", c: "var(--bite)" };
+}
+function drawPressure(p) {
+  if (!p || p.t === prAt) return;
+  prAt = p.t; prData = p;
+  const tl = (p.timeline || []).filter(r => r.t);
+  const per = tl.map(r => r.per_1000).filter(v => v != null);
+  // smooth the noisy per-scan numbers: average of the 5 scans around each point
+  const pts = tl.map((r, i) => {
+    const win = tl.slice(Math.max(0, i - 2), i + 3).map(x => x.per_1000).filter(v => v != null);
+    return { t: r.t, per_1000: r.per_1000, avg: win.length ? win.reduce((a, b) => a + b, 0) / win.length : null,
+             hunters_per_100: r.hunters_per_100, animal_bites: r.animal_bites };
+  });
+  const n = p.now || {}, avg6 = n.per_1000_avg_6h, lv = prLevel(avg6, per);
+  const f2 = v => v == null ? "–" : v < 10 ? v.toFixed(1) : fmt(v);
+  const sorted = [...per].sort((a, b) => a - b), q = k => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(k * sorted.length))] : null;
+  document.getElementById("pr-gauge").innerHTML = `
+    <h3 style="margin:0">Pressure now · last 6 hours</h3>
+    <div class="big num">${f2(avg6)}<small>bites per 1,000 animals</small></div>
+    <span class="lvl" style="--lc:${lv.c}">${lv.name}${lv.pct != null ? ` · higher than ${Math.round(100 * lv.pct)}% of scans this week` : ""}</span>
+    <div class="meter"><b style="left:50%" title="typical (median) scan: ${f2(q(0.5))}"></b>${lv.pct != null ? `<i style="left:${(100 * lv.pct).toFixed(1)}%"></i>` : ""}</div>
+    <div class="mk"><span>calmest ${f2(sorted[0])}</span><span>typical ${f2(q(0.5))}</span><span>busiest ${f2(sorted.at(-1))}</span></div>
+    <div class="facts2">
+      <div class="fact"><div class="k">Last scan</div><div class="v num">${f2(n.per_1000_last_scan)}</div><div class="n">${fmt(n.bites_last_scan)} animal bites caught</div></div>
+      <div class="fact"><div class="k">Hunters</div><div class="v num">${n.animals ? f2(100 * n.hunters / n.animals) : "–"}</div><div class="n">per 100 animals · ${fmt(n.hunters)} of ${fmt(n.animals)}</div></div>
+    </div>`;
+  const ch = document.getElementById("pr-charts");
+  if (!ch.children.length) makeCharts(ch, [
+    { id: "pr1", title: "Bites per 1,000 animals", series: [{ key: "avg", name: "5-scan average", color: "--bite" }], f: f2 },
+    { id: "pr2", title: "Hunters per 100 animals", series: one("hunters_per_100", "hunters per 100 animals", "--s2"), f: f2 }]);
+  const gap = 3 * 3600;
+  chart(ch.querySelector('[data-id="pr1"]'), pts, { id: "pr1", title: "Bites per 1,000 animals", series: [{ key: "avg", name: "bites per 1,000 animals", color: "--bite" }], f: f2 }, gap);
+  chart(ch.querySelector('[data-id="pr2"]'), pts, { id: "pr2", title: "Hunters per 100 animals", series: one("hunters_per_100", "hunters per 100 animals", "--s2"), f: f2 }, gap);
+  // map
+  const MIN_A = 10;                       // fewer animals than this: too few to say anything
+  // bites per 100 animals in five solid steps, dark to bright, so neighbouring regions can be told apart
+  const BINS = [[0.5, "#3a6fd8"], [1, "#9b4dca"], [2, "#e0507a"], [5, "#f59a45"], [Infinity, "#f9f3a8"]];
+  const binOf = v => BINS.findIndex(b => v < b[0]);
+  const z = p.zones || {}, cells = z.cells || [];
+  const totB = cells.reduce((a, c) => a + (c.bites || 0), 0);
+  document.getElementById("pr-map").innerHTML = `<image href="/api/shot.jpg?${lastShot || ""}" x="0" y="0" width="6800" height="5280" preserveAspectRatio="none" opacity=".3"/>` +
+    cells.map(c => {
+      const ok = c.animals >= MIN_A, hit = ok && c.bites > 0, bi = hit ? binOf(c.per_100) : -1;
+      const tip = c.animals ? `${fmt(c.bites)} bites on ${fmt(c.animals)} animals in the last hour (${c.per_100 == null ? "–" : c.per_100.toFixed(1)} per 100) · ${fmt(c.hunters)} hunters${ok ? "" : " · too few animals to rate"}` : "no animals here";
+      const rect = hit
+        ? `fill="${BINS[bi][1]}" fill-opacity=".88" stroke="rgba(0,0,0,.6)" stroke-width="10"`
+        : ok ? `fill="none" stroke="rgba(190,235,230,.45)" stroke-width="10" stroke-dasharray="40 30"`
+             : `fill="none" stroke="rgba(190,235,230,.08)" stroke-width="6"`;
+      return `<rect class="cellr" x="${c.x + 6}" y="${c.y + 6}" width="${c.w - 12}" height="${c.h - 12}" rx="30" ${rect}><title>${tip}</title></rect>` +
+        (hit ? `<text class="${bi >= 3 ? "dk" : ""}" x="${c.x + 50}" y="${c.y + 150}">${c.per_100.toFixed(1)}</text><text class="s ${bi >= 3 ? "dk" : ""}" x="${c.x + 50}" y="${c.y + 250}">${fmt(c.bites)}/${fmt(c.animals)}</text>` : "");
+    }).join("");
+  const lab = ["under 0.5", "0.5–1", "1–2", "2–5", "5 or more"];
+  document.getElementById("pr-key").innerHTML = `<span>bites per 100 animals:</span>` +
+    BINS.map((b, k) => `<span class="bin"><i style="--c:${b[1]}"></i>${lab[k]}</span>`).join("") +
+    `<span class="bin"><i style="--c:transparent;border:1px dashed rgba(190,235,230,.6)"></i>none caught</span>` +
+    `<span style="margin-left:auto">${fmt(totB)} bites in the last hour</span>`;
+  // most hunted
+  // living families (still among the profiled ones) first; the others have died out or shrunk away since
+  const v = [...(p.victims || [])].sort((a, b) => (b.members != null) - (a.members != null) || b.bites - a.bites), maxV = Math.max(1, ...v.map(x => x.bites));
+  document.getElementById("pr-victims").innerHTML = v.length ? v.slice(0, 8).map(x => {
+    const by = (x.by || []).map(b => `${String(b.id) === String(x.id) ? "own family" : famName(b.name, b.id)} ×${b.bites}`).join(", ");
+    const own = x.bites ? Math.round(100 * (x.own || 0) / x.bites) : 0;
+    return `<li><div style="grid-column:1;grid-row:1"><div class="nm">${famName(x.name, x.id)}</div>
+        <div class="vic">${x.members != null ? `${fmt(x.members)} alive now · ` : "gone or small now · "}bitten by ${by || "–"}${own ? ` · ${own}% by its own family` : ""}</div></div>
+      <div class="num" style="grid-column:2;grid-row:1/3;text-align:right"><b style="font:400 24px var(--serif)">${fmt(x.bites)}</b><div class="vic">${x.per_1000 != null ? `${f2(x.per_1000)} per 1,000 members` : "bites received"}</div></div>
+      <div class="trk" style="grid-row:2"><i style="width:${100 * (x.bites - (x.own || 0)) / maxV}%;background:var(--bite)"></i><i style="width:${100 * (x.own || 0) / maxV}%;background:var(--bite);opacity:.45"></i></div></li>`;
+  }).join("") + `<li class="q" style="display:block">Bar: bites from other families; faint part: bites from its own family. Counted since ${new Date((p.since || 0) * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}.</li>`
+    : `<li class="q">No animal bites caught yet.</li>`;
+  document.getElementById("pr-upd").textContent = tl.length ? `${fmt(tl.length)} scans this week; last ${clockS(tl.at(-1).t)}.` : "";
+}
+async function refreshPressure() {
+  try { const r = await fetch("/api/pressure"); if (r.ok) { const p = await r.json(); drawPressure(p); drawCarnivores(p.carnivores, p.t); } } catch (e) { }
+}
+
+/* ---------- booms and die-offs ---------- */
+let evData = null, evRange = +(localStorage.getItem("ev-range") || 86400), evFilter = localStorage.getItem("ev-filter") || "animal";
+const evKind = e => e.scope === "group" ? "group" : e.kind === "Plant" ? "plant" : "animal";
+const EV = { boom: ["▲", "#3fbf9f", "Boom"], group_boom: ["▲", "#3fbf9f", "Boom"], collapse: ["▼", "#f2b33a", "Collapse"],
+             crash: ["▼", "#f2b33a", "Crash"], extinct: ["✕", "#ff5c7a", "Extinct"] };
+function evSpark(pts, color) {
+  if (!pts || pts.length < 2) return "";
+  const W = 120, H = 30, t0 = pts[0][0], t1 = pts[pts.length - 1][0], mx = Math.max(1, ...pts.map(p => p[1]));
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${(W * (p[0] - t0) / ((t1 - t0) || 1)).toFixed(1)},${(H - 2 - (H - 4) * p[1] / mx).toFixed(1)}`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`;
+}
+function drawEvents() {
+  const d = evData;
+  document.querySelectorAll("#ev-range button").forEach(b => b.classList.toggle("on", +b.dataset.r === evRange));
+  document.querySelectorAll("#ev-filter button").forEach(b => b.classList.toggle("on", b.dataset.f === evFilter));
+  if (!d) return;
+  const now = d.t || Date.now() / 1000, t0 = now - evRange;
+  const evs = (d.events || []).filter(e => e.t >= t0 && (evFilter === "all" || evKind(e) === evFilter));
+  drawEvRows(d, evs, t0, now);
+  const list = document.getElementById("ev-list");
+  list.innerHTML = evs.length ? evs.map((e, i) => {
+    const [ic, col, word] = EV[e.type] || ["•", "#999", e.type];
+    const hist = e.scope === "family" ? (d.families || {})[String(e.id)] : null;
+    const when = new Date(e.t * 1000).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    return `<li data-i="${i}"><span class="ic" style="--ec:${col}">${ic}</span>
+      <div><div class="nm">${e.text || `${word}: ${e.name}`}</div>
+        <div class="when">${when} · ${word.toLowerCase()}${e.kind ? ` · ${String(e.kind).toLowerCase()}` : ""}${e.backfilled ? " · from earlier records" : ""}</div></div>
+      <div>${evSpark(hist, col)}</div></li>`;
+  }).join("") : `<li class="q" style="display:block">Nothing yet in this range. Booms and die-offs are logged as they happen.</li>`;
+  document.getElementById("ev-upd").textContent = `${fmt(evs.length)} events in range.`;
+}
+/* one row per family (or group): its population over the range as a filled shape, scaled to its own peak,
+   with booms, collapses and extinctions marked where they happened */
+function drawEvRows(d, evs, t0, now) {
+  const svg = document.getElementById("ev-rows"), pal = crData?.palette || [];
+  const inRange = h => (h || []).filter(p => p[0] >= t0);
+  let rows;
+  if (evFilter === "group") {
+    rows = Object.entries(d.groups || {}).map(([k, h]) => ({ key: k, name: d.group_names?.[k] || k, sub: "whole group", h: inRange(h),
+      evs: evs.filter(e => e.scope === "group" && e.id === k), color: "#5fc3e4" }));
+  } else {
+    const byId = {};
+    evs.filter(e => e.scope === "family").forEach(e => (byId[e.id] = byId[e.id] || []).push(e));
+    (d.watched || []).forEach(w => { if (evFilter === "all" || evKind({ scope: "family", kind: w.kind }) === evFilter) byId[w.id] = byId[w.id] || []; });
+    rows = Object.entries(byId).map(([id, es]) => {
+      const w = (d.watched || []).find(x => String(x.id) === id) || {}, e0 = es[0] || {};
+      const col = e0.color ?? w.color;
+      return { key: id, name: (e0.name || w.name || `Family #${id}`).replace(/^(?!Family #)(.*) #\d+$/, "$1"), id, sub: `#${id} · ${String(e0.kind || w.kind || "").toLowerCase()}`,
+               h: inRange(d.families?.[id]), evs: es, color: col != null && pal[col] ? pal[col] : "#5fc3e4", status: w.status };
+    });
+  }
+  rows = rows.filter(r => r.h.length > 1 || r.evs.length);
+  rows.forEach(r => r.peak = Math.max(0, ...r.h.map(p => p[1]), ...r.evs.map(e => e.peak || 0)));
+  rows.sort((a, b) => b.peak - a.peak);          // the biggest stories first
+  rows = rows.slice(0, 16);
+  const W = svg.clientWidth || 1000, RH = 40, L = 200, R = 118, T = 4, B = 22, H = T + rows.length * RH + B;
+  const X = t => L + (t - t0) / (now - t0) * (W - L - R);
+  svg.setAttribute("viewBox", `0 0 ${W} ${Math.max(H, 60)}`); svg.style.height = Math.max(H, 60) + "px";
+  if (!rows.length) { svg.innerHTML = `<text x="${W / 2}" y="34" text-anchor="middle">No booms or die-offs in this range.</text>`; return; }
+  const step = evRange <= 86400 ? 3 * 3600 : evRange <= 259200 ? 12 * 3600 : 86400, ticks = [];
+  for (let t = Math.ceil(t0 / step) * step; t <= now; t += step) ticks.push(t);
+  const MK = { boom: ["▲", "#3fbf9f"], group_boom: ["▲", "#3fbf9f"], collapse: ["▼", "#f2b33a"], crash: ["▼", "#f2b33a"], extinct: ["✕", "#ff5c7a"] };
+  const body = rows.map((r, i) => {
+    const y0 = T + i * RH, base = y0 + RH - 6, top = y0 + 6, Y = v => base - (base - top) * v / (r.peak || 1);
+    const pts = r.h.map(p => [X(p[0]), Y(p[1])]);
+    const gone = r.evs.find(e => e.type === "extinct");
+    if (gone && pts.length) pts.push([X(gone.t), base]);
+    const line = pts.length > 1 ? pts.map((p, k) => (k ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("") : "";
+    const area = line ? `${line}L${pts.at(-1)[0].toFixed(1)},${base}L${pts[0][0].toFixed(1)},${base}Z` : "";
+    const at = t => { let best = null; for (const p of r.h) if (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; return best ? best[1] : 0; };
+    const marks = r.evs.map(e => {
+      const [ic, c] = MK[e.type] || ["•", "#999"], v = e.type === "extinct" ? 0 : e.type === "boom" || e.type === "group_boom" ? (e.to ?? at(e.t)) : (e.to ?? at(e.t));
+      return `<text class="mk" x="${X(e.t)}" y="${Y(v) + (e.type === "extinct" ? 0 : -3)}" text-anchor="middle" dominant-baseline="${e.type === "extinct" ? "central" : "auto"}" style="fill:${c}">${ic}<title>${clockS(e.t)} · ${e.text || e.type}</title></text>`;
+    }).join("");
+    const last = r.h.at(-1), stale = last && now - last[0] > 900;
+    const nowTxt = gone ? "died out" : !last ? "–" : stale ? `${fmt(last[1])} at ${clockS(last[0]).slice(0, 5)}` : `${fmt(last[1])} now`;
+    return `<g class="row" data-i="${i}"><rect class="bg" x="0" y="${y0}" width="${W}" height="${RH}" fill="transparent"/>
+      <line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="var(--grid)"/>
+      <text class="nm" x="0" y="${y0 + 17}">${r.name.length > 24 ? r.name.slice(0, 23) + "…" : r.name}</text>
+      <text class="sub" x="0" y="${y0 + 31}">${r.sub}</text>
+      ${area ? `<path d="${area}" fill="${r.color}" fill-opacity=".22"/><path d="${line}" fill="none" stroke="${r.color}" stroke-width="1.6"/>` : ""}
+      ${marks}
+      <text class="val" data-v="${i}" x="${W - R + 10}" y="${y0 + 17}" style="${gone ? "fill:var(--bite)" : stale ? "fill:var(--faint)" : ""}">${nowTxt}</text>
+      <text class="sub" x="${W - R + 10}" y="${y0 + 31}">peak ${fmt(r.peak)}</text></g>`;
+  }).join("");
+  svg.innerHTML = ticks.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H - B}" stroke="var(--grid)" stroke-dasharray="2 4"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${timeLabel(t, evRange)}</text>`).join("") +
+    body + `<line class="cross" y1="${T}" y2="${H - B}" stroke="rgba(190,235,230,.45)" stroke-dasharray="3 3" display="none"/><text class="ctime" y="${H - 6}" text-anchor="middle" display="none" style="fill:#dde5e4"></text>`;
+  const cross = svg.querySelector(".cross"), ctime = svg.querySelector(".ctime"), vals = [...svg.querySelectorAll(".val")];
+  const orig = vals.map(v => [v.textContent, v.getAttribute("style")]);
+  svg.onmousemove = e => {
+    const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) * (W / b.width);
+    if (mx < L || mx > W - R) return svg.onmouseleave();
+    const t = t0 + (mx - L) / (W - L - R) * (now - t0);
+    cross.setAttribute("x1", mx); cross.setAttribute("x2", mx); cross.removeAttribute("display");
+    ctime.setAttribute("x", mx); ctime.textContent = clockS(t).slice(0, 5); ctime.removeAttribute("display");
+    rows.forEach((r, i) => {
+      const gone = r.evs.find(x => x.type === "extinct");
+      let best = null; for (const p of r.h) if (p[0] <= t + 60 && (!best || p[0] > best[0])) best = p;
+      vals[i].textContent = gone && t >= gone.t ? "gone" : !best || t < r.h[0][0] - 300 || t > r.h.at(-1)[0] + 900 ? "–" : fmt(best[1]);
+      vals[i].setAttribute("style", "");
+    });
+  };
+  svg.onmouseleave = () => { cross.setAttribute("display", "none"); ctime.setAttribute("display", "none"); vals.forEach((v, i) => { v.textContent = orig[i][0]; v.setAttribute("style", orig[i][1] || ""); }); };
+}
+document.getElementById("ev-filter").onclick = e => { const b = e.target.closest("button"); if (!b) return; evFilter = b.dataset.f; localStorage.setItem("ev-filter", evFilter); drawEvents(); };
+document.getElementById("ev-range").onclick = e => { const b = e.target.closest("button"); if (!b) return; evRange = +b.dataset.r; localStorage.setItem("ev-range", evRange); drawEvents(); };
+async function refreshEvents() {
+  try { const r = await fetch("/api/events"); if (r.ok) { evData = await r.json(); drawEvents(); } } catch (e) { }
+}
+
+/* ---------- carnivores emerging ---------- */
+let cvData = null, cvT = null;
+const DIET_COL = { grazer: "#3fae6a", mixed: "#d2a405", "mostly meat": "#f59a45", carnivore: "#ff5c7a" };
+function drawCarnivores(c, t) {
+  if (!c) return;
+  if (t === cvT && cvData === c) return;
+  cvData = c; cvT = t;
+  const n = c.now || {}, pct = v => v == null ? "–" : Math.round(100 * v) + "%";
+  document.getElementById("cv-stats").innerHTML = `
+    <div><div class="v num">${fmt(n.carnivores)}</div><div class="n">carnivores by sensor<br>(look only for animals) of ${fmt(n.animals)} animals</div></div>
+    <div><div class="v num">${pct(n.meat_share_6h)}</div><div class="n">of caught bites hit animals<br>over the last 6 hours</div></div>
+    <div><div class="v num">${fmt(n.meat_families)}<span style="font-size:20px;color:var(--faint)"> / ${fmt(n.judged_families)}</span></div><div class="n">families eating mostly meat<br>(of those with ${c.min_bites}+ caught bites)</div></div>`;
+  const ch = document.getElementById("cv-charts");
+  const defs = [
+    { id: "cv1", title: "Carnivores by sensor", series: one("carnivores", "carnivores", "--bite"), f: fmt },
+    { id: "cv2", title: "Bites that hit animals", series: one("meat_pct", "% of bites on animals", "--s2"), f: v => Math.round(v) + "%" }];
+  if (!ch.children.length) makeCharts(ch, defs);
+  chart(ch.querySelector('[data-id="cv1"]'), (c.series || []).map(r => ({ ...r, carnivores: Math.max(0, r.carnivores) })), defs[0], 3 * 3600);
+  // 5-scan average of the meat share, as a percentage
+  const m = c.meat || [];
+  const mp = m.map((r, i) => { const w = m.slice(Math.max(0, i - 2), i + 3); return { t: r.t, meat_pct: 100 * w.reduce((a, x) => a + x.meat_share, 0) / w.length }; });
+  chart(ch.querySelector('[data-id="cv2"]'), mp, defs[1], 3 * 3600);
+  const fams = c.families || [];
+  const since = c.logged_since ? new Date(c.logged_since * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : null;
+  document.getElementById("cv-fams").innerHTML = fams.length ? fams.map(f => {
+    const tot = f.animal_bites + f.plant_bites, d = f.diet || "mixed";
+    const ch = f.change == null ? "" : ` · ${f.change >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(100 * f.change))} pts vs before`;
+    return `<li><div><div class="nm">${famName(f.name, f.id)}${f.emerging ? `<span class="new">turning carnivore</span>` : ""}</div>
+        <div class="vic">${f.members != null ? `${fmt(f.members)} alive · ` : ""}${f.senses ? `senses like a${/^[aeiou]/i.test(f.senses) ? "n" : ""} ${f.senses.toLowerCase()} · ` : ""}${fmt(f.animal_bites)} animal, ${fmt(f.plant_bites)} plant bites${ch}</div></div>
+      <div style="text-align:right"><span class="dietb" style="--dc:${DIET_COL[d]}">${d} · ${pct(f.share)} meat</span></div>
+      <div class="split"><i style="width:${100 * f.animal_bites / tot}%;background:var(--bite)"></i><i style="width:${100 * f.plant_bites / tot}%;background:var(--plant)"></i></div></li>`;
+  }).join("") + `<li class="q" style="display:block"><span style="color:var(--bite)">■</span> animal bites · <span style="color:var(--plant)">■</span> plant bites${since ? ` · logged since ${since}` : ""}</li>`
+    : `<li class="q" style="display:block">Per-family plant and animal bites are recorded from now on (every 3-minute scan). A family appears here once it has ${c.min_bites} caught bites, usually within the first hour.</li>`;
+  document.getElementById("cv-upd").textContent = n.carnivores != null ? `Updated ${clockS(t)}.` : "";
+}
+
 /* ---------- world picture: cross-fades between two images ---------- */
 const SHOT_S = 30;
 let lastShot = null, latest = null, front = "a";
@@ -1255,13 +1680,15 @@ async function refreshHour() {
 }
 async function tick() { await refresh(); refreshHour(); }
 function drawAll() { Object.keys(SECTIONS).forEach(n => drawSection(n)); }
-tick(); drawAll(); refreshCreatures();
+tick(); drawAll(); refreshCreatures(); refreshPressure(); refreshEvents();
 setInterval(refreshCreatures, 60000);
+setInterval(refreshPressure, 60000);
+setInterval(refreshEvents, 60000);
 setInterval(tick, 10000);
 // short ranges move quickly, so redraw them often
 setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range !== "all" && +s.range <= 3600) drawSection(n); }), 10000);
 setInterval(() => Object.entries(SECTIONS).forEach(([n, s]) => { if (s.range === "all" || +s.range > 3600) drawSection(n); }), 60000);
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { Object.keys(SECTIONS).forEach(n => drawSection(n, false)); if (data.hour) vitals(latest, data.hour.points); famCards(); famDetail(); }, 150); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { Object.keys(SECTIONS).forEach(n => drawSection(n, false)); if (data.hour) vitals(latest, data.hour.points); famCards(); famDetail(); if (prData) { prAt = null; drawPressure(prData); } if (cvData) { cvT = null; drawCarnivores(cvData, prData?.t); } drawEvents(); }, 150); });
 </script>
 </body>
 </html>

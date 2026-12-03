@@ -22,7 +22,18 @@ family) and where. See bites.py; it is about 1,500 short requests per scan.
 Energy: every ENERGY_S seconds energy.py reads the energy of every cell in the world and compares plants
 with animals (per cell, per creature, in total, and how it is spread). About 3,000-4,000 short requests.
 
+Booms and die-offs: events.py logs families that boom, collapse or die out and groups (plants, animals,
+each diet, the seeded colours) that crash or boom, in events.json; /api/events serves it. It reads the
+top-10 families from the poll it already makes and the diet counts; families it follows after they drop
+out of the top 10 cost one summarize_genomes count each every 3 minutes (at most 25, so at most ~8 short
+requests a minute, usually 1-3), from its own worker thread.
+
 Zoom: /api/view.jpg?cx=..&cy=..&w=.. renders any part of the world on request (one picture per request).
+
+Family snapshot: /api/creature.jpg?id=<lineage> finds where a group of that family is on the map (a few
+living members, centred on the one with the most relatives around it) and renders that spot, cached for
+CREATURE_CACHE_S; the X-Members header says how many of the family are in view. /api/creatures also carries the world's colour palette (refreshed every
+PALETTE_S), so the page can show each family in the colour ALIEN draws it.
 
 Usage: python server.py        then open http://localhost:8770
 """
@@ -43,6 +54,8 @@ from alien_mcp import AlienMCP
 import profiles
 import bites as bites_mod
 import energy as energy_mod
+import pressure as pressure_mod
+import events as events_mod
 
 PORT = 8770
 POLL_S = 10
@@ -52,7 +65,9 @@ store = profiles.Store(os.path.join(HERE, "profiles.json"))
 SHOT_S = 30
 MAX_POINTS = 500
 HISTORY_FILE = os.path.join(HERE, "history.csv")
-DIET = ["plants", "animals", "herbivores", "omnivores", "carnivores", "blind"]
+DIET = ["plants", "animals", "herbivores", "omnivores", "carnivores", "blind",
+        "red_hunters", "pink_herbivores", "yellow_omnivores", "blue_omnivores"]
+SEEDED = {"red_hunters": 3, "pink_herbivores": 4, "yellow_omnivores": 5, "blue_omnivores": 0}   # seeded animal kinds by cell colour
 FIELDS = ["t", "time_step", "tps", "cells", "lineages", "energy_particles", "solid_objects",
           "total_energy"] + DIET
 
@@ -69,6 +84,9 @@ BITE_S = 180
 ENERGY_S = 600
 energy_log = energy_mod.Energy(os.path.join(HERE, "energy.json"))
 bite_log = bites_mod.Bites(os.path.join(HERE, "bites.json"))
+events_log = events_mod.Events(os.path.join(HERE, "events.json"), HISTORY_FILE, store)
+pressure = pressure_mod.Pressure(os.path.join(HERE, "bites.json"), os.path.join(HERE, "zones.json"),
+                                 HISTORY_FILE, store)
 
 state = {"zones": None, "connected": False, "error": None, "latest": None, "diet": None, "lineages": [],
          "real_time": None, "running": None, "history": [], "shot": None, "shot_at": None}
@@ -142,7 +160,8 @@ def diet(alien):
             "herbivores": with_sensor - animals_seen,           # look for plants only
             "carnivores": with_sensor - plants_seen,            # look for animals only
             "omnivores": plants_seen + animals_seen - with_sensor,
-            "blind": max(0, animals - with_sensor)}
+            "blind": max(0, animals - with_sensor),
+            **{k: count(alien, {"cell_colors": [c], "min_cells": 2}) for k, c in SEEDED.items()}}
 
 
 def zones(alien):
@@ -201,6 +220,21 @@ def bite_worker():
         time.sleep(BITE_S)
 
 
+def events_worker():
+    """Counts the followed families that have dropped out of the top 10 (see events.py)."""
+    alien = None
+    time.sleep(45)
+    while True:
+        try:
+            if alien is None:
+                alien = AlienMCP()
+            events_log.check_watched(alien)
+        except Exception as e:
+            alien = None
+            print("events failed:", repr(e)[:200], flush=True)
+        time.sleep(60)
+
+
 def energy_worker():
     alien = None
     last = energy_log.data.get("t") or 0
@@ -249,6 +283,91 @@ def view(cx, cy, w):
     return None
 
 
+CREATURE_CACHE_S = 60
+PALETTE_S = 60
+creature_cache = {}
+palette = {"t": 0, "colors": None}
+
+
+def _view_call(name, args):
+    """One request on the on-demand connection (shared with view())."""
+    with view_lock:
+        try:
+            if view_alien[0] is None:
+                view_alien[0] = AlienMCP()
+            if name == "take_screenshot":
+                return view_alien[0]._rpc("tools/call", {"name": name, "arguments": args})
+            return view_alien[0].call(name, args)
+        except Exception:
+            view_alien[0] = None
+            raise
+
+
+def get_palette():
+    """The colours ALIEN draws colours 0-9 in, e.g. ['#3d7bff', ...]."""
+    if palette["colors"] is None or time.time() - palette["t"] > PALETTE_S:
+        try:
+            r = _view_call("get_parameters", {"group": "Visualization"})
+            p = next(x for x in r["parameters"] if x["path"] == "Visualization.Customization colors")
+            palette.update(t=time.time(), colors=p["value"])
+        except Exception:
+            palette["t"] = time.time()          # don't retry on every request
+    return palette["colors"]
+
+
+GROUP_W = 150                         # world units across a family snapshot
+
+
+def _members(lid, ids):
+    """Positions of the living creatures of lineage `lid` among the object ids."""
+    if not ids:
+        return []
+    r = _view_call("inspect_objects", {"ids": [str(i) for i in ids[:20]]})
+    return [o["object"]["pos"] for o in (r or {}).get("objects", [])
+            if (o.get("creature") or {}).get("lineageId") == lid and o.get("object", {}).get("pos")]
+
+
+def _count_near(lid, area):
+    text = _view_call("summarize_genomes", {"restrict_to_selection": False,
+                                            "where": {"area": area, "lineage_ids": [lid]}})
+    m = re.match(r"\s*([\d,]+) creatures?\b", text if isinstance(text, str) else "")
+    return int(m.group(1).replace(",", "")) if m else 0
+
+
+def creature_shot(lid):
+    """A 480 x 360 picture of a group of the family `lid` on the map: (jpeg bytes, members in view), or None
+    if none is alive. Looks at a few living members and centres on the one with the most relatives around
+    it (one summarize_genomes per candidate, so about 8 requests)."""
+    hit = creature_cache.get(lid)
+    if hit and time.time() - hit[0] < CREATURE_CACHE_S:
+        return hit[1]
+    with lock:
+        p = next((x for x in store.data.get("profiles", []) if x["id"] == lid), None)
+    text = _view_call("summarize_genomes", {"restrict_to_selection": False, "where": {"lineage_ids": [lid]}})
+    ids = profiles.parse_summary(text if isinstance(text, str) else "")["examples"] + ((p or {}).get("examples") or [])
+    spots = _members(lid, list(dict.fromkeys(ids)))
+    if not spots:
+        return None
+    best, best_n, h = spots[0], 1, GROUP_W * 0.75
+    for x, y in spots[:8]:
+        try:
+            n = _count_near(lid, {"x1": x - GROUP_W / 2, "y1": y - h / 2, "x2": x + GROUP_W / 2, "y2": y + h / 2})
+        except Exception:
+            continue
+        if n > best_n:
+            best, best_n = (x, y), n
+    r = _view_call("take_screenshot", {"center_x": best[0], "center_y": best[1], "visible_width": GROUP_W,
+                                       "width": 480, "height": 360})
+    for c in (r or {}).get("content", []):
+        if c.get("type") == "image":
+            out = (base64.b64decode(c["data"]), best_n)
+            if len(creature_cache) > 60:
+                creature_cache.clear()
+            creature_cache[lid] = (time.time(), out)
+            return out
+    return None
+
+
 def poller():
     alien, last_shot, last_diet = None, 0, 0
     last_profile = store.data.get("updated") or 0
@@ -257,6 +376,10 @@ def poller():
             if alien is None:
                 alien = AlienMCP()
             s = alien.call("get_statistics")
+            try:
+                events_log.feed_stats(s.get("largest_lineages", []))
+            except Exception as e:
+                print("events (stats) failed:", repr(e)[:200], flush=True)
             ti = alien.call("get_time_info")
             row = {"t": time.time(), "time_step": s["time_step"], "tps": ti.get("tps") or 0,
                    "cells": s["cells"], "lineages": s["lineages"], "energy_particles": s["energy_particles"],
@@ -265,6 +388,10 @@ def poller():
             if time.time() - last_diet >= DIET_S:
                 d, last_diet = diet(alien), time.time()
                 row.update(d)
+                try:
+                    events_log.feed_groups(dict(row))
+                except Exception as e:
+                    print("events (groups) failed:", repr(e)[:200], flush=True)
             append_history(row)
             shot = None
             if time.time() - last_shot >= SHOT_S:
@@ -283,6 +410,7 @@ def poller():
                     found = profiles.collect(alien, s)
                     with lock:
                         store.update(found)
+                    events_log.feed_profiles(found)
                 except Exception as e:
                     print("profiles failed:", repr(e)[:200], flush=True)
         except Exception as e:
@@ -331,10 +459,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def send(self, body, ctype, code=200):
+    def send(self, body, ctype, code=200, headers=None):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
@@ -363,6 +493,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 body = {"updated": store.data.get("updated"), "profiles": store.data.get("profiles", []),
                         "every_s": PROFILE_S}
+            body["palette"] = get_palette()
             self.send(json.dumps(body).encode(), "application/json")
         elif url.path == "/api/view.jpg":
             q = parse_qs(url.query)
@@ -375,6 +506,33 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(img, "image/jpeg")
             else:
                 self.send(b"no picture", "text/plain", 502)
+        elif url.path == "/api/events":
+            try:
+                body = events_log.public()
+            except Exception as e:
+                self.send(str(e)[:200].encode(), "text/plain", 500)
+                return
+            self.send(json.dumps(body).encode(), "application/json")
+        elif url.path == "/api/pressure":
+            try:
+                body = pressure.get()
+            except Exception as e:
+                self.send(str(e)[:200].encode(), "text/plain", 500)
+                return
+            self.send(json.dumps(body).encode(), "application/json")
+        elif url.path == "/api/creature.jpg":
+            try:
+                q = parse_qs(url.query)
+                if "fresh" in q:
+                    creature_cache.pop(int(q["id"][0]), None)
+                img = creature_shot(int(q["id"][0]))
+            except Exception as e:
+                self.send(str(e)[:200].encode(), "text/plain", 502)
+                return
+            if img:
+                self.send(img[0], "image/jpeg", headers={"X-Members": str(img[1])})
+            else:
+                self.send(b"no living member found", "text/plain", 404)
         elif url.path == "/api/shot.jpg":
             with lock:
                 shot = state["shot"]
@@ -398,6 +556,7 @@ def main():
     threading.Thread(target=zone_worker, daemon=True).start()
     threading.Thread(target=bite_worker, daemon=True).start()
     threading.Thread(target=energy_worker, daemon=True).start()
+    threading.Thread(target=events_worker, daemon=True).start()
     print(f"Dashboard on http://localhost:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
 

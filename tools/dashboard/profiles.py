@@ -155,7 +155,7 @@ def profile(alien, lid, stat):
             "parts_per_creature": per, "rare_parts": rare, "moves": moves,
             "offspring_every": trigger, "mutation_groups": groups,
             "mutation_total": round(sum(g["rate"] for g in groups), 6),
-            "colors": s["colors"], "variants": variants}
+            "colors": s["colors"], "variants": variants, "examples": s["examples"][:20]}
 
 
 def pick_lineages(alien, stats):
