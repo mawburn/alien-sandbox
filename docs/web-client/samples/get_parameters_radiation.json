@@ -1,0 +1,139 @@
+{
+ "group": "Radiation",
+ "location": 0,
+ "location_type": "base",
+ "parameters": [
+  {
+   "path": "Radiation.Relative strength",
+   "type": "number",
+   "value": 0.00100001,
+   "pinned": false,
+   "min": 0,
+   "max": 1,
+   "description": "Energy that cells release, for example through radiation, energy costs or decay, is emitted as energy particles. A part of them is created directly next to the cell, the rest in the radiation sources. This parameter determines the fraction that is created next to the cell. Together with the relative strengths of all radiation sources it adds up to 1."
+  },
+  {
+   "path": "Radiation.Absorption factor",
+   "type": "number",
+   "value": [
+    0.1,
+    1,
+    1,
+    0.1,
+    0.1,
+    0.1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "colors": "per_color",
+   "min": 0,
+   "max": 1,
+   "description": "The fraction of energy that a cell can absorb from an incoming energy particle can be specified here."
+  },
+  {
+   "path": "Radiation.Radiation type I: Strength",
+   "type": "number",
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "colors": "per_color",
+   "min": 0,
+   "max": 0.01,
+   "description": "Fraction of its energy that a cell emits on average per time step in the form of energy particles as soon as its age exceeds the minimum age of radiation type I."
+  },
+  {
+   "path": "Radiation.Radiation type I: Minimum age",
+   "type": "integer",
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "colors": "per_color",
+   "min": 0,
+   "max": 10000000,
+   "infinity_allowed": true,
+   "description": "Age in time steps from which a cell emits energy particles through radiation type I."
+  },
+  {
+   "path": "Radiation.Radiation type II: Strength",
+   "type": "number",
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "colors": "per_color",
+   "min": 0,
+   "max": 0.01,
+   "description": "Fraction of its energy that a cell emits on average per time step in the form of energy particles as long as its energy exceeds the threshold of radiation type II."
+  },
+  {
+   "path": "Radiation.Radiation type II: Threshold",
+   "type": "number",
+   "value": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "colors": "per_color",
+   "min": 0,
+   "max": 100000,
+   "infinity_allowed": true,
+   "description": "Energy above which a cell emits energy particles through radiation type II. Usable and raw energy are considered separately."
+  },
+  {
+   "path": "Radiation.Minimum split energy",
+   "type": "number",
+   "value": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "colors": "per_color",
+   "min": 1,
+   "max": 10000,
+   "infinity_allowed": true,
+   "description": "The minimum energy of an energy particle after which it can split into two particles, whereby it receives a small momentum. The splitting does not occur immediately, but only after a certain time."
+  }
+ ]
+}

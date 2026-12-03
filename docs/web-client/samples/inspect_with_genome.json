@@ -1,0 +1,153 @@
+{
+ "objects": [
+  {
+   "object": {
+    "id": "18594236437",
+    "pos": [
+     3426.2942,
+     3161.019
+    ],
+    "vel": [
+     -0.0038175606,
+     0.0329073
+    ],
+    "color": 7,
+    "type": {
+     "cell": {
+      "frontAngle": -180,
+      "age": 2077,
+      "constructionId": 2620,
+      "headUpdateId": 419582,
+      "headCell": true,
+      "creatureId": "18594236430",
+      "eventPos": [
+       1281.6576,
+       2722.8093
+      ],
+      "cellType": {
+       "digestor": {}
+      },
+      "constructor": {
+       "autoTriggerInterval": 60,
+       "separation": true
+      },
+      "neuralActivity": {},
+      "neuralNetwork": {}
+     }
+    }
+   },
+   "creature": {
+    "id": "18594236430",
+    "ancestorId": "18581468576",
+    "generation": 2621,
+    "numCells": 1,
+    "headUpdateId": 419582,
+    "nextConstructionId": 2621,
+    "genomeId": "18594236426",
+    "mutationState": 0,
+    "lineageId": 463922,
+    "accumulatedMutations": 5
+   }
+  }
+ ],
+ "energy_particles": [],
+ "genomes_by_id": {
+  "18594236426": {
+   "id": "18594236426",
+   "name": "Primitive Plant",
+   "frontAngle": -180,
+   "genes": [
+    {
+     "name": "plant body",
+     "nodes": [
+      {
+       "color": 7,
+       "neuralNetwork": {},
+       "cellType": {
+        "digestor": {}
+       },
+       "constructor": {
+        "autoTriggerInterval": 60,
+        "separation": true
+       }
+      }
+     ]
+    }
+   ],
+   "mutationRates": {
+    "neuronMutation1": {
+     "nodeProbability": 0.0040626116
+    },
+    "neuronMutation2": {
+     "nodeProbability": 0.0038431643
+    },
+    "connectionMutation1": {
+     "nodeProbability": 0.021136047
+    },
+    "connectionMutation2": {
+     "nodeProbability": 0.013577267
+    },
+    "cellTypePropertiesMutation1": {
+     "nodeProbability": 0.023203548
+    },
+    "cellTypePropertiesMutation2": {
+     "nodeProbability": 0.0076672193
+    },
+    "geometryMutation1": {
+     "geneProbability": 0.0026499548
+    },
+    "geometryMutation2": {
+     "geneProbability": 0.003921525
+    },
+    "cellTypeModeMutation": {
+     "nodeProbability": 0.021364238
+    },
+    "cellTypeMutation": {
+     "nodeProbability": 0.00060925685
+    },
+    "customizationMutation": {},
+    "voidMutation": {
+     "nodeProbability": 0.0013341324
+    },
+    "extendGeneMutation": {
+     "geneProbability": 0.00096623384
+    },
+    "addNodeMutation": {
+     "nodeProbability": 0.003033186
+    },
+    "trimGeneMutation": {
+     "geneProbability": 0.009213851
+    },
+    "deleteNodeMutation": {
+     "nodeProbability": 0.008962862
+    },
+    "addGeneMutation": {
+     "geneProbability": 0.0012264673
+    },
+    "duplicateGeneMutation": {
+     "geneProbability": 0.0035880613
+    },
+    "deleteGeneMutation": {
+     "geneProbability": 0.011630677
+    },
+    "swapGeneMutation": {
+     "geneProbability": 0.006152144
+    },
+    "copyNodeSectionMutation": {
+     "geneProbability": 0.0019005854
+    },
+    "moveNodeSectionMutation": {
+     "geneProbability": 0.0017865109
+    },
+    "rollOutGeneMutation": {},
+    "compactGeneMutation": {},
+    "constructorMutation1": {
+     "nodeProbability": 0.01109583
+    },
+    "constructorMutation2": {
+     "nodeProbability": 0.007973292
+    }
+   }
+  }
+ }
+}

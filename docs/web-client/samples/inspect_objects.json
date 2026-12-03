@@ -1,0 +1,244 @@
+{
+ "objects": [
+  {
+   "object": {
+    "id": "18584968174",
+    "pos": [
+     3911.649,
+     2865.3865
+    ],
+    "vel": [
+     -0.0046207155,
+     0.00027961392
+    ],
+    "color": 5,
+    "connections": [
+     {
+      "objectId": "18585746875",
+      "distance": 1,
+      "angleFromPrevious": 180
+     },
+     {
+      "objectId": "18583802333",
+      "distance": 1,
+      "angleFromPrevious": 180
+     }
+    ],
+    "type": {
+     "cell": {
+      "usableEnergy": 63.68222,
+      "frontAngle": -180,
+      "age": 23724,
+      "nodeIndex": 3,
+      "constructionId": 1523,
+      "headUpdateId": 301176,
+      "creatureId": "18582071099",
+      "highlightIntensity": 127,
+      "eventPos": [
+       1346.2626,
+       2564.3113
+      ],
+      "lastUpdate": 74,
+      "cellType": {
+       "digestor": {}
+      },
+      "neuralActivity": {
+       "signals": [
+        1,
+        0.8374754,
+        0,
+        0.35543215,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "neuralNetwork": {}
+     }
+    }
+   },
+   "creature": {
+    "id": "18582071099",
+    "ancestorId": "18558856510",
+    "generation": 1524,
+    "numCells": 6,
+    "headUpdateId": 301176,
+    "nextConstructionId": 1524,
+    "genomeId": "18586177024",
+    "lineageId": 529384,
+    "accumulatedMutations": 2.9190478
+   }
+  },
+  {
+   "object": {
+    "id": "18590814727",
+    "pos": [
+     4707.667,
+     801.6994
+    ],
+    "vel": [
+     -0.006851085,
+     0.017496288
+    ],
+    "color": 5,
+    "connections": [
+     {
+      "objectId": "18591094635",
+      "distance": 1,
+      "angleFromPrevious": 180
+     },
+     {
+      "objectId": "18589809993",
+      "distance": 1,
+      "angleFromPrevious": 180
+     }
+    ],
+    "type": {
+     "cell": {
+      "usableEnergy": 92.189,
+      "frontAngle": -180,
+      "age": 12726,
+      "nodeIndex": 2,
+      "constructionId": 1630,
+      "headUpdateId": 301176,
+      "creatureId": "18589047277",
+      "highlightIntensity": 128,
+      "eventPos": [
+       3151.31,
+       890.1516
+      ],
+      "lastUpdate": 75,
+      "cellType": {
+       "muscle": {
+        "lastMovementX": -0.0075405864,
+        "lastMovementY": 0.009334855,
+        "mode": {
+         "directMovement": {}
+        }
+       }
+      },
+      "neuralActivity": {
+       "signals": [
+        1.1987634,
+        -0.267532,
+        0,
+        0.42828584,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "neuralNetwork": {
+       "connectionWeights": [
+        1,
+        0.16580707,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   },
+   "creature": {
+    "id": "18589047277",
+    "ancestorId": "18578128730",
+    "generation": 1631,
+    "numCells": 6,
+    "headUpdateId": 301176,
+    "nextConstructionId": 1631,
+    "genomeId": "18583585570",
+    "mutationState": 0,
+    "lineageId": 494650,
+    "accumulatedMutations": 3.0857143
+   }
+  },
+  {
+   "object": {
+    "id": "18573776508",
+    "pos": [
+     1570.0264,
+     2558.7627
+    ],
+    "vel": [
+     0.011448615,
+     0.005115705
+    ],
+    "color": 5,
+    "connections": [
+     {
+      "objectId": "18575571811",
+      "distance": 1,
+      "angleFromPrevious": 180
+     },
+     {
+      "objectId": "18572190064",
+      "distance": 1,
+      "angleFromPrevious": 180
+     }
+    ],
+    "type": {
+     "cell": {
+      "frontAngle": -180,
+      "age": 43974,
+      "nodeIndex": 2,
+      "constructionId": 1601,
+      "headUpdateId": 301176,
+      "creatureId": "18570878000",
+      "highlightIntensity": 3,
+      "eventPos": [
+       4285.75,
+       0
+      ],
+      "lastUpdate": 75,
+      "cellType": {
+       "sensor": {
+        "mode": {
+         "detectCreature": {
+          "restrictToColors": 991
+         }
+        },
+        "lastMatch": {
+         "creatureIdPart": 32015,
+         "pos": [
+          1453.707,
+          2514.0278
+         ]
+        }
+       }
+      },
+      "neuralActivity": {
+       "signals": [
+        1,
+        -0.70019853,
+        0.02,
+        0.5066799,
+        0,
+        0.28248388,
+        0,
+        0.30193362
+       ]
+      },
+      "neuralNetwork": {}
+     }
+    }
+   },
+   "creature": {
+    "id": "18570878000",
+    "ancestorId": "18560963616",
+    "generation": 1539,
+    "numCells": 10,
+    "headUpdateId": 301176,
+    "nextConstructionId": 1602,
+    "genomeId": "18592831958",
+    "lineageId": 471763,
+    "accumulatedMutations": 3.709163,
+    "accumulatedMutationsInLineage": 0.19090909
+   }
+  }
+ ],
+ "energy_particles": []
+}

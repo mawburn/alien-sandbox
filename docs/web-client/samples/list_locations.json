@@ -1,0 +1,414 @@
+{
+ "locations": [
+  {
+   "location": 0,
+   "type": "base",
+   "name": "Base",
+   "relative_strength": 0.00100001,
+   "pinned": false
+  },
+  {
+   "location": 1,
+   "type": "radiation_source",
+   "name": "Feeding West",
+   "position": [
+    1294,
+    2675
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0.529,
+   "pinned": true
+  },
+  {
+   "location": 2,
+   "type": "radiation_source",
+   "name": "Feeding North",
+   "position": [
+    4340,
+    983
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0.1997,
+   "pinned": true
+  },
+  {
+   "location": 3,
+   "type": "layer",
+   "name": "Top stream 2",
+   "position": [
+    1164,
+    1106
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 4,
+   "type": "layer",
+   "name": "Top stream 3",
+   "position": [
+    1976,
+    853
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 5,
+   "type": "layer",
+   "name": "Top stream 4",
+   "position": [
+    2805,
+    713
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 6,
+   "type": "layer",
+   "name": "Top stream 5",
+   "position": [
+    3655,
+    700
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 7,
+   "type": "layer",
+   "name": "Middle stream 1",
+   "position": [
+    6100,
+    2000
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 8,
+   "type": "layer",
+   "name": "Middle stream 2",
+   "position": [
+    5260,
+    2133
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 9,
+   "type": "layer",
+   "name": "Middle stream 3",
+   "position": [
+    4440,
+    2353
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 10,
+   "type": "layer",
+   "name": "Bottom stream 1",
+   "position": [
+    1300,
+    4300
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 11,
+   "type": "layer",
+   "name": "Bottom stream 2",
+   "position": [
+    2139,
+    4171
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 12,
+   "type": "layer",
+   "name": "Bottom stream 3",
+   "position": [
+    2986,
+    4103
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 13,
+   "type": "layer",
+   "name": "Bottom stream 4",
+   "position": [
+    3832,
+    4177
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 14,
+   "type": "layer",
+   "name": "Bottom stream 5",
+   "position": [
+    4450,
+    3500
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 15,
+   "type": "layer",
+   "name": "Mud West",
+   "position": [
+    1294,
+    2675
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 16,
+   "type": "layer",
+   "name": "Mud North",
+   "position": [
+    4340,
+    983
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 17,
+   "type": "radiation_source",
+   "name": "Glow West inner",
+   "position": [
+    1294,
+    2675
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0,
+   "pinned": true
+  },
+  {
+   "location": 18,
+   "type": "radiation_source",
+   "name": "Glow West outer",
+   "position": [
+    1294,
+    2675
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0,
+   "pinned": true
+  },
+  {
+   "location": 19,
+   "type": "radiation_source",
+   "name": "Glow North inner",
+   "position": [
+    4340,
+    983
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0,
+   "pinned": true
+  },
+  {
+   "location": 20,
+   "type": "radiation_source",
+   "name": "Glow North outer",
+   "position": [
+    4340,
+    983
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0,
+   "pinned": true
+  },
+  {
+   "location": 21,
+   "type": "radiation_source",
+   "name": "Drifter",
+   "position": [
+    4492.12,
+    5097.59
+   ],
+   "velocity": [
+    -0.01466,
+    -0.00706
+   ],
+   "relative_strength": 0.1175,
+   "pinned": true
+  },
+  {
+   "location": 22,
+   "type": "layer",
+   "name": "Drifter push",
+   "position": [
+    4491.95,
+    5097.49
+   ],
+   "velocity": [
+    -0.01466,
+    -0.00706
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 23,
+   "type": "radiation_source",
+   "name": "Spring",
+   "position": [
+    5400,
+    3900
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "relative_strength": 0.0941,
+   "pinned": true
+  },
+  {
+   "location": 24,
+   "type": "layer",
+   "name": "Spring switch",
+   "position": [
+    5400,
+    3900
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 25,
+   "type": "layer",
+   "name": "Safe core West",
+   "position": [
+    1294,
+    2675
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 26,
+   "type": "layer",
+   "name": "Safe core North",
+   "position": [
+    4340,
+    983
+   ],
+   "velocity": [
+    0,
+    0
+   ],
+   "opacity": 1
+  },
+  {
+   "location": 27,
+   "type": "radiation_source",
+   "name": "Pebble",
+   "position": [
+    2259.27,
+    5006.71
+   ],
+   "velocity": [
+    -0.01248,
+    -0.01607
+   ],
+   "relative_strength": 0.0587,
+   "pinned": true
+  },
+  {
+   "location": 28,
+   "type": "layer",
+   "name": "Pebble push",
+   "position": [
+    2259.08,
+    5006.46
+   ],
+   "velocity": [
+    -0.01248,
+    -0.01607
+   ],
+   "opacity": 1
+  }
+ ],
+ "max_layers": 20,
+ "max_radiation_sources": 40
+}

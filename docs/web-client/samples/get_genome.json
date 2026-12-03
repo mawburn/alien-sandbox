@@ -1,0 +1,159 @@
+{
+ "id": "18586177024",
+ "name": "Yellow Omnivore",
+ "frontAngle": -180,
+ "genes": [
+  {
+   "name": "grazer body",
+   "nodes": [
+    {
+     "color": 5,
+     "neuralNetwork": {},
+     "cellType": {
+      "digestor": {}
+     },
+     "constructor": {
+      "autoTriggerInterval": 60,
+      "separation": true
+     }
+    },
+    {
+     "color": 5,
+     "neuralNetwork": {},
+     "cellType": {
+      "attacker": {
+       "mode": {
+        "attackCreature": {}
+       }
+      }
+     }
+    },
+    {
+     "color": 5,
+     "neuralNetwork": {
+      "connectionWeights": [
+       1,
+       0.16580707,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "cellType": {
+      "muscle": {
+       "mode": {
+        "directMovement": {}
+       }
+      }
+     }
+    },
+    {
+     "color": 5,
+     "neuralNetwork": {},
+     "cellType": {
+      "digestor": {}
+     }
+    },
+    {
+     "color": 5,
+     "neuralNetwork": {},
+     "cellType": {
+      "attacker": {
+       "mode": {
+        "attackCreature": {}
+       }
+      }
+     }
+    },
+    {
+     "color": 5,
+     "neuralNetwork": {},
+     "cellType": {
+      "sensor": {
+       "mode": {
+        "detectCreature": {
+         "restrictToColors": 991
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "mutationRates": {
+  "neuronMutation1": {
+   "nodeProbability": 0.0057266736
+  },
+  "neuronMutation2": {
+   "nodeProbability": 0.011900806
+  },
+  "connectionMutation1": {
+   "nodeProbability": 0.0075849206
+  },
+  "connectionMutation2": {
+   "nodeProbability": 0.0018740195
+  },
+  "cellTypePropertiesMutation1": {
+   "nodeProbability": 0.0060556
+  },
+  "cellTypePropertiesMutation2": {
+   "nodeProbability": 0.009024769
+  },
+  "geometryMutation1": {
+   "geneProbability": 0.0018676174
+  },
+  "geometryMutation2": {
+   "geneProbability": 0.000112704874
+  },
+  "cellTypeModeMutation": {
+   "nodeProbability": 0.00017931098
+  },
+  "cellTypeMutation": {
+   "nodeProbability": 0.0010680647
+  },
+  "customizationMutation": {},
+  "voidMutation": {
+   "nodeProbability": 0.00142411
+  },
+  "extendGeneMutation": {
+   "geneProbability": 0.00629668
+  },
+  "addNodeMutation": {
+   "nodeProbability": 0.00027636832
+  },
+  "trimGeneMutation": {
+   "geneProbability": 0.0066910884
+  },
+  "deleteNodeMutation": {
+   "nodeProbability": 0.0024702363
+  },
+  "addGeneMutation": {
+   "geneProbability": 0.0063801585
+  },
+  "duplicateGeneMutation": {
+   "geneProbability": 0.012378793
+  },
+  "deleteGeneMutation": {
+   "geneProbability": 0.012913732
+  },
+  "swapGeneMutation": {
+   "geneProbability": 0.0086624995
+  },
+  "copyNodeSectionMutation": {
+   "geneProbability": 0.0025261221
+  },
+  "moveNodeSectionMutation": {
+   "geneProbability": 0.009499051
+  },
+  "rollOutGeneMutation": {},
+  "compactGeneMutation": {},
+  "constructorMutation1": {
+   "nodeProbability": 0.020746477
+  },
+  "constructorMutation2": {
+   "nodeProbability": 0.008646462
+  }
+ }
+}

@@ -1,0 +1,3254 @@
+{
+ "tools": [
+  {
+   "name": "get_time_info",
+   "description": "Returns the time step, the elapsed real time, whether the simulation is running, the current time steps per second (TPS), the speed limit, the number of time steps that can be undone with step_backward and whether a flashback exists.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "run_simulation",
+   "description": "Starts the simulation in ALIEN. Clears the time steps that could be undone with step_backward.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "pause_simulation",
+   "description": "Pauses the simulation in ALIEN.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "step_forward",
+   "description": "Calculates time steps while the simulation is paused. A single time step can be undone with step_backward (the last 20 single steps are kept). Calculating several time steps at once clears the steps that could be undone. The call returns when all time steps are calculated, which can take a while for large counts.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "count": {
+      "type": "integer",
+      "description": "Number of time steps, default: 1",
+      "minimum": 1,
+      "maximum": 100000
+     }
+    }
+   }
+  },
+  {
+   "name": "step_backward",
+   "description": "Restores the state before the last single time step made with step_forward while the simulation is paused.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "create_flashback",
+   "description": "Saves the current world content and time in memory, so that load_flashback can restore it later. There is only one flashback: creating a new one replaces the previous one. Loading a simulation also creates a flashback.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "load_flashback",
+   "description": "Restores the world content and time saved by create_flashback. Static simulation parameters are not changed, while positions of moving layers and radiation sources are restored.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "set_speed_limit",
+   "description": "Limits the simulation speed to a number of time steps per second or removes the limit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tps": {
+      "type": "integer",
+      "description": "Maximum time steps per second, omit to remove the limit",
+      "minimum": 1,
+      "maximum": 1000
+     }
+    }
+   }
+  },
+  {
+   "name": "create_simulation",
+   "description": "Replaces the current simulation in ALIEN with a new, empty and paused simulation. The simulation parameters of the current simulation are kept. Omitted world dimensions default to the current ones.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "integer",
+      "description": "World width",
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "height": {
+      "type": "integer",
+      "description": "World height",
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "project_name": {
+      "type": "string",
+      "description": "Project name, generated if omitted"
+     }
+    }
+   }
+  },
+  {
+   "name": "resize_world",
+   "description": "Changes the world size of the current simulation while keeping its content, time and parameters. Optionally the positions of the content are scaled to the new world size.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "integer",
+      "description": "New world width",
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "height": {
+      "type": "integer",
+      "description": "New world height",
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "scale_content": {
+      "type": "boolean",
+      "description": "Scale the positions of the content to the new world size. Default: false"
+     }
+    },
+    "required": [
+     "width",
+     "height"
+    ]
+   }
+  },
+  {
+   "name": "save_simulation",
+   "description": "Saves the current simulation including its parameters and statistics to a simulation file (*.sim). The current view position and zoom are stored as well.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the file, must end with .sim"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "Overwrite an existing file. Default: false"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "load_simulation",
+   "description": "Replaces the current simulation in ALIEN by a simulation loaded from a simulation file (*.sim).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the file"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "list_network_resources",
+   "description": "Fetches the simulations and genomes available on the ALIEN server: shared by the community, provided by the ALIEN project and, if the user is logged in, stored in the private workspace of the user. The newest resources come first. Call it before download_network_resource.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "resource_type": {
+      "type": "string",
+      "description": "Only list resources of this type",
+      "enum": [
+       "simulation",
+       "genome"
+      ]
+     },
+     "workspace": {
+      "type": "string",
+      "description": "Only list resources of this workspace",
+      "enum": [
+       "community",
+       "alien_project",
+       "private"
+      ]
+     },
+     "filter": {
+      "type": "string",
+      "description": "Only list resources whose name, user name, description or timestamp contains this text"
+     },
+     "max_results": {
+      "type": "integer",
+      "description": "Maximum number of resources to return, default: 50",
+      "minimum": 1,
+      "maximum": 500
+     }
+    }
+   }
+  },
+  {
+   "name": "download_network_resource",
+   "description": "Downloads a simulation or genome from the ALIEN server. A simulation replaces the current simulation in ALIEN. A genome is saved to a genome file (*.genome), from which create_seed can create creatures.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string",
+      "description": "Id of the resource as returned by list_network_resources"
+     },
+     "genome_file_path": {
+      "type": "string",
+      "description": "For genomes: absolute path of the genome file to write, must end with .genome"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "For genomes: overwrite an existing file. Default: false"
+     }
+    },
+    "required": [
+     "resource_id"
+    ]
+   }
+  },
+  {
+   "name": "upload_simulation",
+   "description": "Uploads the current simulation to the private workspace of the logged-in user on the ALIEN server. The simulation is not shared with the community. The user has to be logged in to the ALIEN server.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Name of the simulation"
+     },
+     "description": {
+      "type": "string",
+      "description": "Description of the simulation"
+     },
+     "folder": {
+      "type": "string",
+      "description": "Folder, subfolders are separated by '/'. Default: no folder"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  },
+  {
+   "name": "create_object",
+   "description": "Creates a single object or energy particle.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number",
+      "description": "X coordinate. Default: center of the visible area"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate. Default: center of the visible area"
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "create_rectangle",
+   "description": "Creates a rectangular network of connected objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "horizontal_objects": {
+      "type": "integer",
+      "description": "Number of objects in x direction",
+      "minimum": 1
+     },
+     "vertical_objects": {
+      "type": "integer",
+      "description": "Number of objects in y direction",
+      "minimum": 1
+     },
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center. Default: center of the visible area"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center. Default: center of the visible area"
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "horizontal_objects",
+     "vertical_objects"
+    ]
+   }
+  },
+  {
+   "name": "create_hexagon",
+   "description": "Creates a hexagonal network of connected objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "layers": {
+      "type": "integer",
+      "description": "Number of layers around the center",
+      "minimum": 1
+     },
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center. Default: center of the visible area"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center. Default: center of the visible area"
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "layers"
+    ]
+   }
+  },
+  {
+   "name": "create_disc",
+   "description": "Creates a disc-shaped network of connected objects. With an inner radius greater than 0, a ring is created.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "outer_radius": {
+      "type": "number",
+      "description": "Outer radius",
+      "minimum": 0.0
+     },
+     "inner_radius": {
+      "type": "number",
+      "description": "Inner radius. Default: 0",
+      "minimum": 0.0
+     },
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center. Default: center of the visible area"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center. Default: center of the visible area"
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "outer_radius"
+    ]
+   }
+  },
+  {
+   "name": "draw_freehand",
+   "description": "Draws a stroke with a round pencil through the given points, like the freehand drawing in the creator window.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "points": {
+      "type": "array",
+      "description": "Points of the stroke as [x, y] pairs",
+      "minItems": 1,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "pencil_radius": {
+      "type": "number",
+      "description": "Radius of the pencil. Default: 1",
+      "minimum": 1.0,
+      "maximum": 8.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "points"
+    ]
+   }
+  },
+  {
+   "name": "create_line",
+   "description": "Creates a network of connected objects along a polyline.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "points": {
+      "type": "array",
+      "description": "Points of the polyline as [x, y] pairs",
+      "minItems": 2,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "points"
+    ]
+   }
+  },
+  {
+   "name": "create_curve",
+   "description": "Creates a network of connected objects along a Bezier curve.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "control_points": {
+      "type": "array",
+      "description": "Control points of the Bezier curve as [x, y] pairs",
+      "minItems": 2,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "control_points"
+    ]
+   }
+  },
+  {
+   "name": "create_polygon",
+   "description": "Fills a polygon with a network of connected objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "points": {
+      "type": "array",
+      "description": "Corners of the polygon as [x, y] pairs",
+      "minItems": 3,
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "object_distance": {
+      "type": "number",
+      "description": "Distance between neighboring objects. Default: 1",
+      "minimum": 0.5,
+      "maximum": 10.0
+     },
+     "material": {
+      "type": "string",
+      "description": "solid: elastic soft body material, fluid: liquid-like material, free_cell: cells that do not belong to creatures, energy_particle: free energy. Default: solid",
+      "enum": [
+       "solid",
+       "fluid",
+       "free_cell",
+       "energy_particle"
+      ]
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "energy": {
+      "type": "number",
+      "description": "Energy per object. Default: 100",
+      "minimum": 0.0
+     },
+     "stiffness": {
+      "type": "number",
+      "description": "Rigidity of solid objects and free cells. Default: 1",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "glow": {
+      "type": "number",
+      "description": "Glow of fluid objects. Default: 0",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "is_static": {
+      "type": "boolean",
+      "description": "Static objects do not move. Default: false"
+     },
+     "sticky": {
+      "type": "boolean",
+      "description": "Sticky objects attach to other objects on contact. Default: false"
+     }
+    },
+    "required": [
+     "points"
+    ]
+   }
+  },
+  {
+   "name": "create_pattern_from_image",
+   "description": "Converts an image file (e.g. PNG) on this computer into a network of solid objects. Each bright pixel becomes an object whose color is the closest color of the palette.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the image file"
+     },
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center. Default: center of the visible area"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center. Default: center of the visible area"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "select_area",
+   "description": "Selects all objects and energy particles inside a rectangular area. The previous selection is replaced. The editing tools (delete_selection, fix_selection, color_selection, ...) operate on the selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x1": {
+      "type": "number",
+      "description": "X coordinate of one corner"
+     },
+     "y1": {
+      "type": "number",
+      "description": "Y coordinate of one corner"
+     },
+     "x2": {
+      "type": "number",
+      "description": "X coordinate of the opposite corner"
+     },
+     "y2": {
+      "type": "number",
+      "description": "Y coordinate of the opposite corner"
+     }
+    },
+    "required": [
+     "x1",
+     "y1",
+     "x2",
+     "y2"
+    ]
+   }
+  },
+  {
+   "name": "clear_selection",
+   "description": "Deselects everything.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "get_selection",
+   "description": "Returns the size, center and velocity of the current selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "delete_selection",
+   "description": "Deletes the selected objects and energy particles.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "fix_selection",
+   "description": "Fixes the selected objects in place or releases them again.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fixed": {
+      "type": "boolean",
+      "description": "true to fix, false to release"
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "fixed"
+    ]
+   }
+  },
+  {
+   "name": "color_selection",
+   "description": "Changes the color of the selected objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "color": {
+      "type": "integer",
+      "description": "Color index, see get_simulation_info",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "color"
+    ]
+   }
+  },
+  {
+   "name": "set_selection_sticky",
+   "description": "Makes the selected objects sticky or unsticky. Sticky objects attach to other objects on contact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sticky": {
+      "type": "boolean",
+      "description": "true for sticky, false for unsticky"
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "sticky"
+    ]
+   }
+  },
+  {
+   "name": "move_selection",
+   "description": "Moves the selected objects by an offset. Without include_clusters, connections to unselected objects tear when they become overstretched. New connections are only formed with glue_on_contact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "dx": {
+      "type": "number",
+      "description": "Offset in x direction"
+     },
+     "dy": {
+      "type": "number",
+      "description": "Offset in y direction"
+     },
+     "glue_on_contact": {
+      "type": "boolean",
+      "description": "Connect the moved objects with the objects they touch at the new position. Default: false"
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "dx",
+     "dy"
+    ]
+   }
+  },
+  {
+   "name": "rotate_selection",
+   "description": "Rotates the selected objects around their center. Without include_clusters, connections to unselected objects tear when they become overstretched. No new connections are formed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "angle": {
+      "type": "number",
+      "description": "Rotation angle in degrees",
+      "minimum": -360.0,
+      "maximum": 360.0
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "angle"
+    ]
+   }
+  },
+  {
+   "name": "relax_selection",
+   "description": "Releases the mechanical stresses of the selected objects by adopting the current distances as the rest distances of their connections.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "select_at",
+   "description": "Selects the object or energy particle closest to a position, like a click in ALIEN. By default the previous selection is replaced. With toggle, the object is added to or removed from the selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number",
+      "description": "X coordinate"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate"
+     },
+     "radius": {
+      "type": "number",
+      "description": "Maximum distance of the object to the position, default: 1",
+      "minimum": 0.1,
+      "maximum": 100.0
+     },
+     "toggle": {
+      "type": "boolean",
+      "description": "Add the object to the selection or remove it instead of replacing the selection. Default: false"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ]
+   }
+  },
+  {
+   "name": "glue_selection",
+   "description": "Connects the selected objects that touch each other. Objects outside the selection are not connected.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "connect_selection_to_surroundings",
+   "description": "Connects the selected objects with all objects they touch, including unselected ones.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "cut_connections",
+   "description": "Cuts all connections crossing the line from (x1, y1) to (x2, y2), like the scissors in ALIEN.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x1": {
+      "type": "number",
+      "description": "X coordinate of the start point"
+     },
+     "y1": {
+      "type": "number",
+      "description": "Y coordinate of the start point"
+     },
+     "x2": {
+      "type": "number",
+      "description": "X coordinate of the end point"
+     },
+     "y2": {
+      "type": "number",
+      "description": "Y coordinate of the end point"
+     },
+     "only_in_selection": {
+      "type": "boolean",
+      "description": "Only cut connections of selected objects. Default: false"
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "x1",
+     "y1",
+     "x2",
+     "y2"
+    ]
+   }
+  },
+  {
+   "name": "set_selection_velocity",
+   "description": "Sets the velocity of the selected objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "vx": {
+      "type": "number",
+      "description": "Velocity in x direction per time step",
+      "minimum": -10.0,
+      "maximum": 10.0
+     },
+     "vy": {
+      "type": "number",
+      "description": "Velocity in y direction per time step",
+      "minimum": -10.0,
+      "maximum": 10.0
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "vx",
+     "vy"
+    ]
+   }
+  },
+  {
+   "name": "set_selection_angular_velocity",
+   "description": "Lets the selected objects rotate around their center.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "angular_velocity": {
+      "type": "number",
+      "description": "Rotation in degrees per time step",
+      "minimum": -90.0,
+      "maximum": 90.0
+     },
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    },
+    "required": [
+     "angular_velocity"
+    ]
+   }
+  },
+  {
+   "name": "uniform_selection_velocities",
+   "description": "Gives all selected objects their average velocity, so that they move together without rotating.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "copy_selection",
+   "description": "Copies the selected objects and energy particles to a clipboard of the MCP server, which paste_selection can insert.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_clusters": {
+      "type": "boolean",
+      "description": "Also apply the change to all objects connected to the selected ones (cell networks), even if they lie outside the selected area. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "paste_selection",
+   "description": "Inserts a copy of the content copied with copy_selection centered at a position and selects it. It can be pasted multiple times.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number",
+      "description": "X coordinate of the center, default: center of the visible area"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate of the center, default: center of the visible area"
+     }
+    }
+   }
+  },
+  {
+   "name": "apply_force",
+   "description": "Pushes the objects near the line from (x1, y1) to (x2, y2) in the direction of the line, like dragging with the force tool in ALIEN. It takes effect in the next time step while the simulation is running.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x1": {
+      "type": "number",
+      "description": "X coordinate of the start point"
+     },
+     "y1": {
+      "type": "number",
+      "description": "Y coordinate of the start point"
+     },
+     "x2": {
+      "type": "number",
+      "description": "X coordinate of the end point"
+     },
+     "y2": {
+      "type": "number",
+      "description": "Y coordinate of the end point"
+     },
+     "radius": {
+      "type": "number",
+      "description": "Distance to the line within which objects are affected, default: 5",
+      "minimum": 0.1,
+      "maximum": 100.0
+     },
+     "strength": {
+      "type": "number",
+      "description": "Velocity change of the affected objects, default: 0.2",
+      "minimum": 0.0,
+      "maximum": 5.0
+     }
+    },
+    "required": [
+     "x1",
+     "y1",
+     "x2",
+     "y2"
+    ]
+   }
+  },
+  {
+   "name": "multiply_selection_grid",
+   "description": "Arranges copies of the selection in a grid, like the grid multiplier in ALIEN. The selection always includes the connected cell networks and is replaced by all copies, which are selected afterwards.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "horizontal_copies": {
+      "type": "integer",
+      "description": "Number of copies in x direction, including the original",
+      "minimum": 1
+     },
+     "horizontal_distance": {
+      "type": "number",
+      "description": "Distance between neighboring copies in x direction. Default: 50",
+      "minimum": 0.0
+     },
+     "horizontal_angle_increment": {
+      "type": "number",
+      "description": "Rotation added per copy in degrees. Default: 0"
+     },
+     "horizontal_velocity_x_increment": {
+      "type": "number",
+      "description": "Velocity in x direction added per copy. Default: 0"
+     },
+     "horizontal_velocity_y_increment": {
+      "type": "number",
+      "description": "Velocity in y direction added per copy. Default: 0"
+     },
+     "horizontal_angular_velocity_increment": {
+      "type": "number",
+      "description": "Angular velocity added per copy. Default: 0"
+     },
+     "vertical_copies": {
+      "type": "integer",
+      "description": "Number of copies in y direction, including the original",
+      "minimum": 1
+     },
+     "vertical_distance": {
+      "type": "number",
+      "description": "Distance between neighboring copies in y direction. Default: 50",
+      "minimum": 0.0
+     },
+     "vertical_angle_increment": {
+      "type": "number",
+      "description": "Rotation added per copy in degrees. Default: 0"
+     },
+     "vertical_velocity_x_increment": {
+      "type": "number",
+      "description": "Velocity in x direction added per copy. Default: 0"
+     },
+     "vertical_velocity_y_increment": {
+      "type": "number",
+      "description": "Velocity in y direction added per copy. Default: 0"
+     },
+     "vertical_angular_velocity_increment": {
+      "type": "number",
+      "description": "Angular velocity added per copy. Default: 0"
+     }
+    },
+    "required": [
+     "horizontal_copies",
+     "vertical_copies"
+    ]
+   }
+  },
+  {
+   "name": "multiply_selection_random",
+   "description": "Adds copies of the selection at random positions in the whole world, like the random multiplier in ALIEN. The selection always includes the connected cell networks. The original and the copies are selected afterwards.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "copies": {
+      "type": "integer",
+      "description": "Number of additional copies",
+      "minimum": 1
+     },
+     "min_angle": {
+      "type": "number",
+      "description": "Minimum rotation in degrees. Default: 0"
+     },
+     "max_angle": {
+      "type": "number",
+      "description": "Maximum rotation in degrees. Default: 360"
+     },
+     "min_velocity_x": {
+      "type": "number",
+      "description": "Minimum velocity in x direction. Default: 0"
+     },
+     "max_velocity_x": {
+      "type": "number",
+      "description": "Maximum velocity in x direction. Default: 0"
+     },
+     "min_velocity_y": {
+      "type": "number",
+      "description": "Minimum velocity in y direction. Default: 0"
+     },
+     "max_velocity_y": {
+      "type": "number",
+      "description": "Maximum velocity in y direction. Default: 0"
+     },
+     "min_angular_velocity": {
+      "type": "number",
+      "description": "Minimum angular velocity. Default: 0"
+     },
+     "max_angular_velocity": {
+      "type": "number",
+      "description": "Maximum angular velocity. Default: 0"
+     },
+     "overlapping_check": {
+      "type": "boolean",
+      "description": "Avoid copies that overlap the original selection or each other. Other objects in the world are not checked. Default: false"
+     }
+    },
+    "required": [
+     "copies"
+    ]
+   }
+  },
+  {
+   "name": "undo_multiplication",
+   "description": "Reverts the last multiplication made via MCP, as long as the selection has not changed since then.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "apply_mass_operations",
+   "description": "Randomizes properties of many objects at once, like the mass operations dialog in ALIEN. Give at least one operation. Range operations need both their minimum and maximum. Randomized values are drawn once per creature and once per connected group of non-cell objects, so all objects of such a group share the same value. With restrict_to_selection, the selection including the connected cell networks is replaced by the modified objects, which are selected afterwards. Otherwise the whole world is modified, which resets the selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "restrict_to_selection": {
+      "type": "boolean",
+      "description": "Only modify the selection including the connected cell networks. Default: true"
+     },
+     "object_colors": {
+      "type": "array",
+      "description": "Randomize the object colors, choosing randomly from these color indices",
+      "items": {
+       "type": "integer",
+       "description": "Color index, see get_simulation_info",
+       "minimum": 0,
+       "maximum": 9
+      },
+      "minItems": 1
+     },
+     "genome_colors": {
+      "type": "array",
+      "description": "Randomize the colors of all genome nodes, choosing one color per genome randomly from these color indices",
+      "items": {
+       "type": "integer",
+       "description": "Color index, see get_simulation_info",
+       "minimum": 0,
+       "maximum": 9
+      },
+      "minItems": 1
+     },
+     "min_energy": {
+      "type": "number",
+      "description": "Minimum energy of objects",
+      "minimum": 0.0
+     },
+     "max_energy": {
+      "type": "number",
+      "description": "Maximum energy of objects",
+      "minimum": 0.0
+     },
+     "min_age": {
+      "type": "integer",
+      "description": "Minimum age of cells",
+      "minimum": 0
+     },
+     "max_age": {
+      "type": "integer",
+      "description": "Maximum age of cells",
+      "minimum": 0
+     },
+     "min_countdown": {
+      "type": "integer",
+      "description": "Minimum countdown of detonator cells",
+      "minimum": 0
+     },
+     "max_countdown": {
+      "type": "integer",
+      "description": "Maximum countdown of detonator cells",
+      "minimum": 0
+     },
+     "randomize_lineage_ids": {
+      "type": "boolean",
+      "description": "Assign a new random lineage id to each creature. Default: false"
+     },
+     "min_glow": {
+      "type": "number",
+      "description": "Minimum glow of fluid particles",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "max_glow": {
+      "type": "number",
+      "description": "Maximum glow of fluid particles",
+      "minimum": 0.0,
+      "maximum": 1.0
+     },
+     "mutation_rates": {
+      "type": "object",
+      "description": "Mutation rates set for all genomes, in the format of the field 'mutationRates' of a genome, see get_json_format with kind 'genome'. Omitted fields take their default values."
+     },
+     "apply_meta_mutations": {
+      "type": "boolean",
+      "description": "Set the flag 'applyMetaMutations' of all genomes to this value"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_genome",
+   "description": "Returns the genome of the creature a cell belongs to in JSON format. The genome consists of genes, each gene of nodes describing the cells to construct. See get_json_format with kind 'genome' for all fields.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "object_id": {
+      "type": "string",
+      "description": "Id of a cell of the creature",
+      "pattern": "^[0-9]+$"
+     },
+     "complete": {
+      "type": "boolean",
+      "description": "Also return fields with default values. Default: false"
+     }
+    },
+    "required": [
+     "object_id"
+    ]
+   }
+  },
+  {
+   "name": "save_genome",
+   "description": "Saves a genome to a genome file (*.genome), which can be opened in the genome editor of ALIEN.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the file, must end with .genome"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "Overwrite an existing file. Default: false"
+     },
+     "genome": {
+      "type": "object",
+      "description": "Genome in JSON format, see get_json_format with kind 'genome'. Omitted fields take their default values. Give exactly one of 'genome', 'genome_file_path' and 'genome_of_object_id'."
+     },
+     "genome_file_path": {
+      "type": "string",
+      "description": "Absolute path of a genome file (*.genome)"
+     },
+     "genome_of_object_id": {
+      "type": "string",
+      "description": "Id of a cell whose creature's genome is used",
+      "pattern": "^[0-9]+$"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "create_seed",
+   "description": "Places a seed with a genome, i.e. a single constructor cell that builds the creature described by the genome. The seed is selected afterwards. The genome is validated and corrected where necessary.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number",
+      "description": "X coordinate, default: center of the visible area"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate, default: center of the visible area"
+     },
+     "color": {
+      "type": "integer",
+      "description": "Color index of the seed, see get_simulation_info. Default: 0",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "free_energy": {
+      "type": "boolean",
+      "description": "Let the seed construct the creature without consuming its own energy (like 'Create seed with free energy' in ALIEN). Default: false"
+     },
+     "genome": {
+      "type": "object",
+      "description": "Genome in JSON format, see get_json_format with kind 'genome'. Omitted fields take their default values. Give exactly one of 'genome', 'genome_file_path' and 'genome_of_object_id'."
+     },
+     "genome_file_path": {
+      "type": "string",
+      "description": "Absolute path of a genome file (*.genome)"
+     },
+     "genome_of_object_id": {
+      "type": "string",
+      "description": "Id of a cell whose creature's genome is used",
+      "pattern": "^[0-9]+$"
+     }
+    }
+   }
+  },
+  {
+   "name": "inject_genome",
+   "description": "Replaces the genome of all selected creatures, like the injection in the genome editor of ALIEN.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "genome": {
+      "type": "object",
+      "description": "Genome in JSON format, see get_json_format with kind 'genome'. Omitted fields take their default values. Give exactly one of 'genome', 'genome_file_path' and 'genome_of_object_id'."
+     },
+     "genome_file_path": {
+      "type": "string",
+      "description": "Absolute path of a genome file (*.genome)"
+     },
+     "genome_of_object_id": {
+      "type": "string",
+      "description": "Id of a cell whose creature's genome is used",
+      "pattern": "^[0-9]+$"
+     }
+    }
+   }
+  },
+  {
+   "name": "mass_edit_genomes",
+   "description": "Edits the genomes of many creatures at once. 'where' selects the creatures and thereby their genomes, 'edits' lists the changes, which are applied in order to each selected genome. Each edit works on a level: 'genome' (fields like 'applyMetaMutations' or 'mutationRates'), 'gene' (fields like 'stiffness' or 'shape') or 'node' (fields like 'color', 'cellType', 'constructor' or 'neuralNetwork'). Paths and patches use the JSON format of genomes, see get_json_format with kind 'genome'. They are relative to the level and do not include the child levels, i.e. the genome level has no 'genes' and the gene level no 'nodes'. '[n]' and '[*]' select array elements and '*' any field or alternative, e.g. 'cellType.*.mode.*.restrictToColors'. A path that does not exist in a gene or node, e.g. 'cellType.sensor.maxRange' in a muscle node, is skipped.\nOperations: 'patch' merges 'value' into the genome, gene or node, fields not given stay unchanged and another alternative, e.g. another cell type, replaces the current one. 'set' sets the value at 'path' to 'value'. 'add' adds the number 'value'. 'scale' multiplies by 'factor'. 'clamp' limits to 'min' and/or 'max'. 'randomize' draws a number between 'min' and 'max' or one of 'values'. 'jitter' adds normally distributed noise with the standard deviation 'sigma'. 'remap' replaces values according to 'map'. Integer fields stay integers. 'insert_node' (level 'gene') inserts 'node' at 'index'. 'remove_nodes' (level 'node') removes the selected nodes. 'insert_gene' (level 'genome') inserts 'gene' at 'index'. The gene references (geneIndex) to genes behind it are shifted, the references inside the inserted gene are taken over unchanged. 'replace_gene' (level 'gene') replaces the selected genes. 'remove_genes' (level 'gene') removes the selected genes and the constructors building them, but at least one gene must remain. Instead of 'node' or 'gene', 'from' takes a node or gene from a template genome.\nThe modified genomes are validated and corrected. Genomes that are shared with creatures not selected by 'where' are copied first, so that only the selected creatures change. Cells that are already constructed keep their properties, the changes take effect in cells constructed afterwards, e.g. in offspring. Inserting or removing genes and nodes renumbers them, while cells that are already built keep their gene and node indices, so a construction in progress may continue differently. Run with dry_run first to see what would change. With restrict_to_selection, the selection including the connected cell networks is replaced by the modified objects as in apply_mass_operations, otherwise the whole world is modified, which resets the selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "restrict_to_selection": {
+      "type": "boolean",
+      "description": "Only consider the creatures in the selection including the connected cell networks. Otherwise all creatures in the world are considered. Default: true"
+     },
+     "where": {
+      "type": "object",
+      "properties": {
+       "creature_ids": {
+        "type": "array",
+        "description": "Creature ids",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "object_ids": {
+        "type": "array",
+        "description": "Creatures to which these cells belong",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "genome_ids": {
+        "type": "array",
+        "description": "Genome ids",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "lineage_ids": {
+        "type": "array",
+        "description": "Lineage ids",
+        "items": {
+         "type": "integer",
+         "description": "Lineage id"
+        },
+        "minItems": 1
+       },
+       "cell_colors": {
+        "type": "array",
+        "description": "Creatures with at least one cell of these colors",
+        "items": {
+         "type": "integer",
+         "description": "Color index, see get_simulation_info",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "minItems": 1
+       },
+       "node_colors": {
+        "type": "array",
+        "description": "Genomes with at least one node of these colors",
+        "items": {
+         "type": "integer",
+         "description": "Color index, see get_simulation_info",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "minItems": 1
+       },
+       "min_cells": {
+        "type": "integer",
+        "description": "Minimum number of cells of a creature",
+        "minimum": 0
+       },
+       "max_cells": {
+        "type": "integer",
+        "description": "Maximum number of cells of a creature",
+        "minimum": 0
+       },
+       "min_generation": {
+        "type": "integer",
+        "description": "Minimum generation",
+        "minimum": 0
+       },
+       "max_generation": {
+        "type": "integer",
+        "description": "Maximum generation",
+        "minimum": 0
+       },
+       "mutation_states": {
+        "type": "array",
+        "description": "Mutation states: with 'not_mutated' the genome is copied and mutated before the creature constructs its next offspring, with 'mutated' the offspring receive the current genome",
+        "items": {
+         "type": "string",
+         "description": "Mutation state",
+         "enum": [
+          "not_mutated",
+          "mutated"
+         ]
+        },
+        "minItems": 1
+       },
+       "area": {
+        "type": "object",
+        "properties": {
+         "x1": {
+          "type": "number",
+          "description": "X coordinate of one corner"
+         },
+         "y1": {
+          "type": "number",
+          "description": "Y coordinate of one corner"
+         },
+         "x2": {
+          "type": "number",
+          "description": "X coordinate of the opposite corner"
+         },
+         "y2": {
+          "type": "number",
+          "description": "Y coordinate of the opposite corner"
+         }
+        },
+        "required": [
+         "x1",
+         "y1",
+         "x2",
+         "y2"
+        ],
+        "description": "Creatures with at least one cell inside this rectangle"
+       },
+       "genome_names": {
+        "type": "array",
+        "description": "Genome names",
+        "items": {
+         "type": "string",
+         "description": "Genome name"
+        },
+        "minItems": 1
+       },
+       "has_node": {
+        "type": "object",
+        "properties": {
+         "gene": {
+          "type": "object",
+          "properties": {
+           "indices": {
+            "type": "array",
+            "description": "Gene indices, 0 is the root gene",
+            "items": {
+             "type": "integer",
+             "description": "Gene index",
+             "minimum": 0
+            },
+            "minItems": 1
+           },
+           "min_nodes": {
+            "type": "integer",
+            "description": "Minimum number of nodes of a gene",
+            "minimum": 0
+           },
+           "max_nodes": {
+            "type": "integer",
+            "description": "Maximum number of nodes of a gene",
+            "minimum": 0
+           },
+           "names": {
+            "type": "array",
+            "description": "Gene names",
+            "items": {
+             "type": "string",
+             "description": "Gene name"
+            },
+            "minItems": 1
+           },
+           "has_node": {
+            "type": "object",
+            "description": "Genes containing a node that matches this node filter, see 'has_node' of the tool's 'where'"
+           },
+           "conditions": {
+            "type": "array",
+            "description": "Conditions on the fields of the gene, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+            "items": {
+             "type": "object",
+             "properties": {
+              "path": {
+               "type": "string",
+               "description": "Path relative to the gene"
+              },
+              "eq": {
+               "description": "Equal to this value"
+              },
+              "ne": {
+               "description": "The path exists and no value is equal to this value"
+              },
+              "lt": {
+               "type": "number",
+               "description": "Less than"
+              },
+              "le": {
+               "type": "number",
+               "description": "Less than or equal to"
+              },
+              "gt": {
+               "type": "number",
+               "description": "Greater than"
+              },
+              "ge": {
+               "type": "number",
+               "description": "Greater than or equal to"
+              },
+              "in": {
+               "type": "array",
+               "description": "Equal to one of these values",
+               "items": {
+                "description": "Value"
+               },
+               "minItems": 1
+              },
+              "exists": {
+               "type": "boolean",
+               "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+              }
+             },
+             "required": [
+              "path"
+             ]
+            },
+            "minItems": 1
+           }
+          },
+          "description": "Nodes in genes matching this gene filter"
+         },
+         "indices": {
+          "type": "array",
+          "description": "Node indices within the gene",
+          "items": {
+           "type": "integer",
+           "description": "Node index",
+           "minimum": 0
+          },
+          "minItems": 1
+         },
+         "cell_types": {
+          "type": "array",
+          "description": "Cell types",
+          "items": {
+           "type": "string",
+           "description": "Cell type",
+           "enum": [
+            "base",
+            "depot",
+            "sensor",
+            "generator",
+            "attacker",
+            "injector",
+            "muscle",
+            "defender",
+            "reconnector",
+            "detonator",
+            "digestor",
+            "memory",
+            "communicator",
+            "void"
+           ]
+          },
+          "minItems": 1
+         },
+         "colors": {
+          "type": "array",
+          "description": "Node colors",
+          "items": {
+           "type": "integer",
+           "description": "Color index, see get_simulation_info",
+           "minimum": 0,
+           "maximum": 9
+          },
+          "minItems": 1
+         },
+         "has_constructor": {
+          "type": "boolean",
+          "description": "Whether the node has a constructor"
+         },
+         "conditions": {
+          "type": "array",
+          "description": "Conditions on the fields of the node, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+          "items": {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "Path relative to the node"
+            },
+            "eq": {
+             "description": "Equal to this value"
+            },
+            "ne": {
+             "description": "The path exists and no value is equal to this value"
+            },
+            "lt": {
+             "type": "number",
+             "description": "Less than"
+            },
+            "le": {
+             "type": "number",
+             "description": "Less than or equal to"
+            },
+            "gt": {
+             "type": "number",
+             "description": "Greater than"
+            },
+            "ge": {
+             "type": "number",
+             "description": "Greater than or equal to"
+            },
+            "in": {
+             "type": "array",
+             "description": "Equal to one of these values",
+             "items": {
+              "description": "Value"
+             },
+             "minItems": 1
+            },
+            "exists": {
+             "type": "boolean",
+             "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+            }
+           },
+           "required": [
+            "path"
+           ]
+          },
+          "minItems": 1
+         }
+        },
+        "description": "Genomes containing a node that matches this node filter"
+       },
+       "has_gene": {
+        "type": "object",
+        "properties": {
+         "indices": {
+          "type": "array",
+          "description": "Gene indices, 0 is the root gene",
+          "items": {
+           "type": "integer",
+           "description": "Gene index",
+           "minimum": 0
+          },
+          "minItems": 1
+         },
+         "min_nodes": {
+          "type": "integer",
+          "description": "Minimum number of nodes of a gene",
+          "minimum": 0
+         },
+         "max_nodes": {
+          "type": "integer",
+          "description": "Maximum number of nodes of a gene",
+          "minimum": 0
+         },
+         "names": {
+          "type": "array",
+          "description": "Gene names",
+          "items": {
+           "type": "string",
+           "description": "Gene name"
+          },
+          "minItems": 1
+         },
+         "has_node": {
+          "type": "object",
+          "description": "Genes containing a node that matches this node filter, see 'has_node' of the tool's 'where'"
+         },
+         "conditions": {
+          "type": "array",
+          "description": "Conditions on the fields of the gene, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+          "items": {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "Path relative to the gene"
+            },
+            "eq": {
+             "description": "Equal to this value"
+            },
+            "ne": {
+             "description": "The path exists and no value is equal to this value"
+            },
+            "lt": {
+             "type": "number",
+             "description": "Less than"
+            },
+            "le": {
+             "type": "number",
+             "description": "Less than or equal to"
+            },
+            "gt": {
+             "type": "number",
+             "description": "Greater than"
+            },
+            "ge": {
+             "type": "number",
+             "description": "Greater than or equal to"
+            },
+            "in": {
+             "type": "array",
+             "description": "Equal to one of these values",
+             "items": {
+              "description": "Value"
+             },
+             "minItems": 1
+            },
+            "exists": {
+             "type": "boolean",
+             "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+            }
+           },
+           "required": [
+            "path"
+           ]
+          },
+          "minItems": 1
+         }
+        },
+        "description": "Genomes containing a gene that matches this gene filter"
+       },
+       "similar_to_object_id": {
+        "type": "string",
+        "description": "Genomes with the same structure as the genome of the creature of this cell: the same number of genes and nodes and at each node position the same cell type and whether there is a constructor",
+        "pattern": "^[0-9]+$"
+       },
+       "max_node_differences": {
+        "type": "integer",
+        "description": "Number of node positions that may differ for similar_to_object_id. Default: 0",
+        "minimum": 0
+       },
+       "conditions": {
+        "type": "array",
+        "description": "Conditions on the fields of the genome, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path relative to the genome"
+          },
+          "eq": {
+           "description": "Equal to this value"
+          },
+          "ne": {
+           "description": "The path exists and no value is equal to this value"
+          },
+          "lt": {
+           "type": "number",
+           "description": "Less than"
+          },
+          "le": {
+           "type": "number",
+           "description": "Less than or equal to"
+          },
+          "gt": {
+           "type": "number",
+           "description": "Greater than"
+          },
+          "ge": {
+           "type": "number",
+           "description": "Greater than or equal to"
+          },
+          "in": {
+           "type": "array",
+           "description": "Equal to one of these values",
+           "items": {
+            "description": "Value"
+           },
+           "minItems": 1
+          },
+          "exists": {
+           "type": "boolean",
+           "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+          }
+         },
+         "required": [
+          "path"
+         ]
+        },
+        "minItems": 1
+       }
+      },
+      "description": "Selects the creatures and thereby their genomes. All given criteria must hold. Without 'where' all creatures in the scope are selected."
+     },
+     "edits": {
+      "type": "array",
+      "description": "Edits applied in this order",
+      "items": {
+       "type": "object",
+       "properties": {
+        "level": {
+         "type": "string",
+         "description": "Level the edit works on",
+         "enum": [
+          "genome",
+          "gene",
+          "node"
+         ]
+        },
+        "where": {
+         "type": "object",
+         "description": "Restricts the edit: for the level 'gene' a gene filter as in 'where.has_gene', for the level 'node' a node filter as in 'where.has_node'. Default: all genes or nodes"
+        },
+        "op": {
+         "type": "string",
+         "description": "Operation, see the tool description",
+         "enum": [
+          "patch",
+          "set",
+          "add",
+          "scale",
+          "clamp",
+          "randomize",
+          "jitter",
+          "remap",
+          "insert_node",
+          "remove_nodes",
+          "insert_gene",
+          "replace_gene",
+          "remove_genes"
+         ]
+        },
+        "path": {
+         "type": "string",
+         "description": "Path relative to the level, e.g. 'cellType.sensor.maxRange' for a node or 'mutationRates.addNodeMutation.nodeProbability' for a genome"
+        },
+        "value": {
+         "description": "For 'set' the new value, for 'add' the number to add and for 'patch' an object in the JSON format of the level"
+        },
+        "factor": {
+         "type": "number",
+         "description": "For 'scale'"
+        },
+        "min": {
+         "type": "number",
+         "description": "For 'clamp' and 'randomize'"
+        },
+        "max": {
+         "type": "number",
+         "description": "For 'clamp' and 'randomize'"
+        },
+        "values": {
+         "type": "array",
+         "description": "For 'randomize': values to choose from instead of 'min' and 'max'",
+         "items": {
+          "description": "Value"
+         },
+         "minItems": 1
+        },
+        "per": {
+         "type": "string",
+         "description": "For 'randomize' and 'jitter': draw a random number for each value (default) or once per node, gene or genome",
+         "enum": [
+          "value",
+          "node",
+          "gene",
+          "genome"
+         ]
+        },
+        "sigma": {
+         "type": "number",
+         "description": "For 'jitter': standard deviation of the added noise",
+         "minimum": 0.0
+        },
+        "map": {
+         "type": "array",
+         "description": "For 'remap': replacements, e.g. [{\"from\": 2, \"to\": 5}]",
+         "items": {
+          "type": "object",
+          "properties": {
+           "from": {
+            "description": "Value to replace"
+           },
+           "to": {
+            "description": "New value"
+           }
+          },
+          "required": [
+           "from",
+           "to"
+          ]
+         },
+         "minItems": 1
+        },
+        "node": {
+         "type": "object",
+         "description": "For 'insert_node': the node in JSON format, omitted fields take their default values"
+        },
+        "gene": {
+         "type": "object",
+         "description": "For 'insert_gene' and 'replace_gene': the gene in JSON format, omitted fields take their default values"
+        },
+        "from": {
+         "type": "object",
+         "properties": {
+          "genome": {
+           "type": "object",
+           "description": "Template genome in JSON format"
+          },
+          "genome_file_path": {
+           "type": "string",
+           "description": "Absolute path of a template genome file (*.genome)"
+          },
+          "genome_of_object_id": {
+           "type": "string",
+           "description": "Id of a cell whose creature's genome is the template",
+           "pattern": "^[0-9]+$"
+          },
+          "gene_index": {
+           "type": "integer",
+           "description": "Gene of the template. Default: 0",
+           "minimum": 0
+          },
+          "node_index": {
+           "type": "integer",
+           "description": "Node of the template gene for 'insert_node'. Default: 0",
+           "minimum": 0
+          }
+         },
+         "description": "Instead of 'node' or 'gene': takes the node or gene from a template genome given by exactly one of 'genome', 'genome_file_path' and 'genome_of_object_id'"
+        },
+        "index": {
+         "type": "integer",
+         "description": "For 'insert_node' and 'insert_gene': position of the inserted node or gene, at least 1 for genes. Default: at the end",
+         "minimum": 0
+        }
+       },
+       "required": [
+        "level",
+        "op"
+       ]
+      },
+      "minItems": 1
+     },
+     "dry_run": {
+      "type": "boolean",
+      "description": "Only report what would change without changing anything. Default: false"
+     },
+     "max_genomes": {
+      "type": "integer",
+      "description": "Change nothing if more genomes would be modified",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "edits"
+    ]
+   }
+  },
+  {
+   "name": "summarize_genomes",
+   "description": "Summarizes the genomes of the creatures selected by 'where', which accepts the same filters as in mass_edit_genomes: the numbers of creatures, genomes and lineages, the largest lineages, the numbers of genes and nodes, the cell types and colors of the nodes and statistics of the values at the given 'fields'. By default each genome counts once in these statistics, regardless of how many creatures share it, which describes the genetic variety. With count_per_creature each creature counts, which describes shares of the population. Useful to explore a population and to check a filter before mass_edit_genomes. Paths and patches use the JSON format of genomes, see get_json_format with kind 'genome'. They are relative to the level and do not include the child levels, i.e. the genome level has no 'genes' and the gene level no 'nodes'. '[n]' and '[*]' select array elements and '*' any field or alternative, e.g. 'cellType.*.mode.*.restrictToColors'.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "restrict_to_selection": {
+      "type": "boolean",
+      "description": "Only consider the creatures in the selection including the connected cell networks. Otherwise all creatures in the world are considered. Default: true"
+     },
+     "where": {
+      "type": "object",
+      "properties": {
+       "creature_ids": {
+        "type": "array",
+        "description": "Creature ids",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "object_ids": {
+        "type": "array",
+        "description": "Creatures to which these cells belong",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "genome_ids": {
+        "type": "array",
+        "description": "Genome ids",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        },
+        "minItems": 1
+       },
+       "lineage_ids": {
+        "type": "array",
+        "description": "Lineage ids",
+        "items": {
+         "type": "integer",
+         "description": "Lineage id"
+        },
+        "minItems": 1
+       },
+       "cell_colors": {
+        "type": "array",
+        "description": "Creatures with at least one cell of these colors",
+        "items": {
+         "type": "integer",
+         "description": "Color index, see get_simulation_info",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "minItems": 1
+       },
+       "node_colors": {
+        "type": "array",
+        "description": "Genomes with at least one node of these colors",
+        "items": {
+         "type": "integer",
+         "description": "Color index, see get_simulation_info",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "minItems": 1
+       },
+       "min_cells": {
+        "type": "integer",
+        "description": "Minimum number of cells of a creature",
+        "minimum": 0
+       },
+       "max_cells": {
+        "type": "integer",
+        "description": "Maximum number of cells of a creature",
+        "minimum": 0
+       },
+       "min_generation": {
+        "type": "integer",
+        "description": "Minimum generation",
+        "minimum": 0
+       },
+       "max_generation": {
+        "type": "integer",
+        "description": "Maximum generation",
+        "minimum": 0
+       },
+       "mutation_states": {
+        "type": "array",
+        "description": "Mutation states: with 'not_mutated' the genome is copied and mutated before the creature constructs its next offspring, with 'mutated' the offspring receive the current genome",
+        "items": {
+         "type": "string",
+         "description": "Mutation state",
+         "enum": [
+          "not_mutated",
+          "mutated"
+         ]
+        },
+        "minItems": 1
+       },
+       "area": {
+        "type": "object",
+        "properties": {
+         "x1": {
+          "type": "number",
+          "description": "X coordinate of one corner"
+         },
+         "y1": {
+          "type": "number",
+          "description": "Y coordinate of one corner"
+         },
+         "x2": {
+          "type": "number",
+          "description": "X coordinate of the opposite corner"
+         },
+         "y2": {
+          "type": "number",
+          "description": "Y coordinate of the opposite corner"
+         }
+        },
+        "required": [
+         "x1",
+         "y1",
+         "x2",
+         "y2"
+        ],
+        "description": "Creatures with at least one cell inside this rectangle"
+       },
+       "genome_names": {
+        "type": "array",
+        "description": "Genome names",
+        "items": {
+         "type": "string",
+         "description": "Genome name"
+        },
+        "minItems": 1
+       },
+       "has_node": {
+        "type": "object",
+        "properties": {
+         "gene": {
+          "type": "object",
+          "properties": {
+           "indices": {
+            "type": "array",
+            "description": "Gene indices, 0 is the root gene",
+            "items": {
+             "type": "integer",
+             "description": "Gene index",
+             "minimum": 0
+            },
+            "minItems": 1
+           },
+           "min_nodes": {
+            "type": "integer",
+            "description": "Minimum number of nodes of a gene",
+            "minimum": 0
+           },
+           "max_nodes": {
+            "type": "integer",
+            "description": "Maximum number of nodes of a gene",
+            "minimum": 0
+           },
+           "names": {
+            "type": "array",
+            "description": "Gene names",
+            "items": {
+             "type": "string",
+             "description": "Gene name"
+            },
+            "minItems": 1
+           },
+           "has_node": {
+            "type": "object",
+            "description": "Genes containing a node that matches this node filter, see 'has_node' of the tool's 'where'"
+           },
+           "conditions": {
+            "type": "array",
+            "description": "Conditions on the fields of the gene, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+            "items": {
+             "type": "object",
+             "properties": {
+              "path": {
+               "type": "string",
+               "description": "Path relative to the gene"
+              },
+              "eq": {
+               "description": "Equal to this value"
+              },
+              "ne": {
+               "description": "The path exists and no value is equal to this value"
+              },
+              "lt": {
+               "type": "number",
+               "description": "Less than"
+              },
+              "le": {
+               "type": "number",
+               "description": "Less than or equal to"
+              },
+              "gt": {
+               "type": "number",
+               "description": "Greater than"
+              },
+              "ge": {
+               "type": "number",
+               "description": "Greater than or equal to"
+              },
+              "in": {
+               "type": "array",
+               "description": "Equal to one of these values",
+               "items": {
+                "description": "Value"
+               },
+               "minItems": 1
+              },
+              "exists": {
+               "type": "boolean",
+               "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+              }
+             },
+             "required": [
+              "path"
+             ]
+            },
+            "minItems": 1
+           }
+          },
+          "description": "Nodes in genes matching this gene filter"
+         },
+         "indices": {
+          "type": "array",
+          "description": "Node indices within the gene",
+          "items": {
+           "type": "integer",
+           "description": "Node index",
+           "minimum": 0
+          },
+          "minItems": 1
+         },
+         "cell_types": {
+          "type": "array",
+          "description": "Cell types",
+          "items": {
+           "type": "string",
+           "description": "Cell type",
+           "enum": [
+            "base",
+            "depot",
+            "sensor",
+            "generator",
+            "attacker",
+            "injector",
+            "muscle",
+            "defender",
+            "reconnector",
+            "detonator",
+            "digestor",
+            "memory",
+            "communicator",
+            "void"
+           ]
+          },
+          "minItems": 1
+         },
+         "colors": {
+          "type": "array",
+          "description": "Node colors",
+          "items": {
+           "type": "integer",
+           "description": "Color index, see get_simulation_info",
+           "minimum": 0,
+           "maximum": 9
+          },
+          "minItems": 1
+         },
+         "has_constructor": {
+          "type": "boolean",
+          "description": "Whether the node has a constructor"
+         },
+         "conditions": {
+          "type": "array",
+          "description": "Conditions on the fields of the node, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+          "items": {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "Path relative to the node"
+            },
+            "eq": {
+             "description": "Equal to this value"
+            },
+            "ne": {
+             "description": "The path exists and no value is equal to this value"
+            },
+            "lt": {
+             "type": "number",
+             "description": "Less than"
+            },
+            "le": {
+             "type": "number",
+             "description": "Less than or equal to"
+            },
+            "gt": {
+             "type": "number",
+             "description": "Greater than"
+            },
+            "ge": {
+             "type": "number",
+             "description": "Greater than or equal to"
+            },
+            "in": {
+             "type": "array",
+             "description": "Equal to one of these values",
+             "items": {
+              "description": "Value"
+             },
+             "minItems": 1
+            },
+            "exists": {
+             "type": "boolean",
+             "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+            }
+           },
+           "required": [
+            "path"
+           ]
+          },
+          "minItems": 1
+         }
+        },
+        "description": "Genomes containing a node that matches this node filter"
+       },
+       "has_gene": {
+        "type": "object",
+        "properties": {
+         "indices": {
+          "type": "array",
+          "description": "Gene indices, 0 is the root gene",
+          "items": {
+           "type": "integer",
+           "description": "Gene index",
+           "minimum": 0
+          },
+          "minItems": 1
+         },
+         "min_nodes": {
+          "type": "integer",
+          "description": "Minimum number of nodes of a gene",
+          "minimum": 0
+         },
+         "max_nodes": {
+          "type": "integer",
+          "description": "Maximum number of nodes of a gene",
+          "minimum": 0
+         },
+         "names": {
+          "type": "array",
+          "description": "Gene names",
+          "items": {
+           "type": "string",
+           "description": "Gene name"
+          },
+          "minItems": 1
+         },
+         "has_node": {
+          "type": "object",
+          "description": "Genes containing a node that matches this node filter, see 'has_node' of the tool's 'where'"
+         },
+         "conditions": {
+          "type": "array",
+          "description": "Conditions on the fields of the gene, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+          "items": {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "Path relative to the gene"
+            },
+            "eq": {
+             "description": "Equal to this value"
+            },
+            "ne": {
+             "description": "The path exists and no value is equal to this value"
+            },
+            "lt": {
+             "type": "number",
+             "description": "Less than"
+            },
+            "le": {
+             "type": "number",
+             "description": "Less than or equal to"
+            },
+            "gt": {
+             "type": "number",
+             "description": "Greater than"
+            },
+            "ge": {
+             "type": "number",
+             "description": "Greater than or equal to"
+            },
+            "in": {
+             "type": "array",
+             "description": "Equal to one of these values",
+             "items": {
+              "description": "Value"
+             },
+             "minItems": 1
+            },
+            "exists": {
+             "type": "boolean",
+             "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+            }
+           },
+           "required": [
+            "path"
+           ]
+          },
+          "minItems": 1
+         }
+        },
+        "description": "Genomes containing a gene that matches this gene filter"
+       },
+       "similar_to_object_id": {
+        "type": "string",
+        "description": "Genomes with the same structure as the genome of the creature of this cell: the same number of genes and nodes and at each node position the same cell type and whether there is a constructor",
+        "pattern": "^[0-9]+$"
+       },
+       "max_node_differences": {
+        "type": "integer",
+        "description": "Number of node positions that may differ for similar_to_object_id. Default: 0",
+        "minimum": 0
+       },
+       "conditions": {
+        "type": "array",
+        "description": "Conditions on the fields of the genome, all of them must hold. Each condition has a path and exactly one comparison, which holds if one of the values at the path fulfills it.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "Path relative to the genome"
+          },
+          "eq": {
+           "description": "Equal to this value"
+          },
+          "ne": {
+           "description": "The path exists and no value is equal to this value"
+          },
+          "lt": {
+           "type": "number",
+           "description": "Less than"
+          },
+          "le": {
+           "type": "number",
+           "description": "Less than or equal to"
+          },
+          "gt": {
+           "type": "number",
+           "description": "Greater than"
+          },
+          "ge": {
+           "type": "number",
+           "description": "Greater than or equal to"
+          },
+          "in": {
+           "type": "array",
+           "description": "Equal to one of these values",
+           "items": {
+            "description": "Value"
+           },
+           "minItems": 1
+          },
+          "exists": {
+           "type": "boolean",
+           "description": "Whether the path exists with a value other than null, e.g. 'cellType.sensor' exists only for sensor nodes and 'constructor' only for nodes with a constructor"
+          }
+         },
+         "required": [
+          "path"
+         ]
+        },
+        "minItems": 1
+       }
+      },
+      "description": "Selects the creatures and thereby their genomes. All given criteria must hold. Without 'where' all creatures in the scope are selected."
+     },
+     "fields": {
+      "type": "array",
+      "description": "Fields whose values are evaluated",
+      "items": {
+       "type": "object",
+       "properties": {
+        "level": {
+         "type": "string",
+         "description": "Level of the field",
+         "enum": [
+          "genome",
+          "gene",
+          "node"
+         ]
+        },
+        "where": {
+         "type": "object",
+         "description": "For the level 'gene' a gene filter, for the level 'node' a node filter, as in mass_edit_genomes"
+        },
+        "path": {
+         "type": "string",
+         "description": "Path relative to the level, e.g. 'cellType.sensor.maxRange' for a node"
+        }
+       },
+       "required": [
+        "level",
+        "path"
+       ]
+      },
+      "minItems": 1
+     },
+     "count_per_creature": {
+      "type": "boolean",
+      "description": "Count each creature instead of each genome in the statistics of genes, nodes and fields. Default: false"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_simulation_info",
+   "description": "Returns the world size, whether the simulation is running, the time step, the area visible in ALIEN, the current selection and the color palette. Call it before creating or selecting objects to know the coordinates.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "get_statistics",
+   "description": "Returns the numbers of objects by type, the numbers of energy particles, the total energy and the largest lineages (groups of related creatures) with their sizes. The representative cell of a lineage belongs to its most advanced creature and can be inspected with inspect_objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "max_lineages": {
+      "type": "integer",
+      "description": "Maximum number of lineages to return, default: 10",
+      "minimum": 0,
+      "maximum": 100
+     }
+    }
+   }
+  },
+  {
+   "name": "set_view",
+   "description": "Moves the view of ALIEN to another world position and/or changes the zoom. The zoom is given as the width of the visible world area.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center of the view, default: current center"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center of the view, default: current center"
+     },
+     "visible_width": {
+      "type": "number",
+      "description": "Width of the visible world area, default: current width",
+      "minimum": 1.0
+     }
+    }
+   }
+  },
+  {
+   "name": "take_screenshot",
+   "description": "Renders the simulation as it is shown in ALIEN and returns the picture. Without view arguments the current view is rendered. With view arguments the given area is rendered and the view of ALIEN is restored afterwards. The height of the picture determines the visible height of the world area.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "integer",
+      "description": "Picture width in pixels, default: 1024",
+      "minimum": 16,
+      "maximum": 2048
+     },
+     "height": {
+      "type": "integer",
+      "description": "Picture height in pixels, default: according to the aspect ratio of the view",
+      "minimum": 16,
+      "maximum": 2048
+     },
+     "format": {
+      "type": "string",
+      "description": "Picture format, default: jpeg",
+      "enum": [
+       "jpeg",
+       "png"
+      ]
+     },
+     "center_x": {
+      "type": "number",
+      "description": "X coordinate of the center of the view, default: current center"
+     },
+     "center_y": {
+      "type": "number",
+      "description": "Y coordinate of the center of the view, default: current center"
+     },
+     "visible_width": {
+      "type": "number",
+      "description": "Width of the visible world area, default: current width",
+      "minimum": 1.0
+     }
+    }
+   }
+  },
+  {
+   "name": "find_objects",
+   "description": "Finds the objects and energy particles near a position and returns a short summary of each, nearest first. Like a selection in ALIEN, it replaces the current selection by the searched square area. Use inspect_objects for details.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number",
+      "description": "X coordinate"
+     },
+     "y": {
+      "type": "number",
+      "description": "Y coordinate"
+     },
+     "radius": {
+      "type": "number",
+      "description": "Search radius, default: 5",
+      "minimum": 0.1,
+      "maximum": 200.0
+     },
+     "max_results": {
+      "type": "integer",
+      "description": "Maximum number of results, default: 50",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ]
+   }
+  },
+  {
+   "name": "inspect_objects",
+   "description": "Returns all properties of objects or energy particles: position, velocity, connections, type-specific properties such as the cell type, energies, neural network and signals, and for cells of creatures the creature properties and optionally the genome. JSON conventions: ids are strings. Fields with default values are omitted unless 'complete' is set. A field that holds one of several alternatives (e.g. the cell type) is an object with exactly one field named after the alternative, e.g. {\"depot\": {...}}. Enumerations are integers. Positions and velocities are [x, y] arrays.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ids": {
+      "type": "array",
+      "description": "Ids of the objects or energy particles, at most 20",
+      "items": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      },
+      "minItems": 1
+     },
+     "include_genomes": {
+      "type": "boolean",
+      "description": "Also return the genomes of the creatures. Default: false"
+     },
+     "complete": {
+      "type": "boolean",
+      "description": "Also return fields with default values. Default: false"
+     }
+    },
+    "required": [
+     "ids"
+    ]
+   }
+  },
+  {
+   "name": "change_object",
+   "description": "Changes properties of an object or energy particle like the inspection window of ALIEN. Only the given fields are changed; the JSON has the same structure as returned by inspect_objects. Invalid values are corrected. Ids cannot be changed. JSON conventions: ids are strings. Fields with default values are omitted unless 'complete' is set. A field that holds one of several alternatives (e.g. the cell type) is an object with exactly one field named after the alternative, e.g. {\"depot\": {...}}. Enumerations are integers. Positions and velocities are [x, y] arrays.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Id of the object or energy particle",
+      "pattern": "^[0-9]+$"
+     },
+     "object": {
+      "type": "object",
+      "description": "Fields of the object or energy particle to change, e.g. {\"color\": 2}"
+     },
+     "creature": {
+      "type": "object",
+      "description": "Fields of the creature of a cell to change, e.g. {\"generation\": 5}"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "get_json_format",
+   "description": "Describes the JSON format of objects or genomes by an example with all fields and their default values. Where one of several alternatives can be chosen, all alternatives are listed under 'oneOf'. Arrays show one example element. JSON conventions: ids are strings. Fields with default values are omitted unless 'complete' is set. A field that holds one of several alternatives (e.g. the cell type) is an object with exactly one field named after the alternative, e.g. {\"depot\": {...}}. Enumerations are integers. Positions and velocities are [x, y] arrays.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "description": "Kind of description",
+      "enum": [
+       "object",
+       "genome"
+      ]
+     }
+    },
+    "required": [
+     "kind"
+    ]
+   }
+  },
+  {
+   "name": "list_parameter_groups",
+   "description": "Lists the groups of simulation parameters that are available at a location together with their number of parameters. Start here to explore the simulation parameters.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "integer",
+      "description": "Location number from list_locations: 0 = base parameters (default), higher numbers = layers and radiation sources",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "get_parameters",
+   "description": "Returns the simulation parameters of a group at a location with their paths, types, current values and valid ranges. 'colors' tells whether a parameter has one value per color or a color matrix (row = color, column = target color). 'enabled' (if present) tells whether the parameter is active; at layers it tells whether the layer overrides the base value.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "group": {
+      "type": "string",
+      "description": "Name of the parameter group, see list_parameter_groups"
+     },
+     "include_descriptions": {
+      "type": "boolean",
+      "description": "Also return the description of each parameter. Default: false"
+     },
+     "location": {
+      "type": "integer",
+      "description": "Location number from list_locations: 0 = base parameters (default), higher numbers = layers and radiation sources",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "group"
+    ]
+   }
+  },
+  {
+   "name": "set_parameters",
+   "description": "Changes simulation parameters. All changes are applied together; if one of them is invalid, nothing is changed. Values outside the valid range are corrected and marked as adjusted.\nValue formats by type: bool, integer, number, vector [x, y], text, option (name of the option), color \"#rrggbb\", color_transition_rule {\"target_color\": 0-9, \"duration\": integer}. Parameters with infinity_allowed also accept \"infinity\".\nParameters with one value per color take a single value for all colors, an array with one value per color, or a single value together with 'color'. Color matrices take a single value for all entries, an array of rows, a row together with 'color', or a single value together with 'color' and 'target_color'.\nSetting a value at a layer lets the layer override the base value unless 'enabled' is given.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "changes": {
+      "type": "array",
+      "description": "Changes to apply",
+      "items": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string",
+         "description": "Path of the parameter as returned by get_parameters, e.g. 'Physics: Motion.Friction'"
+        },
+        "value": {
+         "description": "New value, see the tool description for the format"
+        },
+        "color": {
+         "type": "integer",
+         "description": "Only change the value of this color",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "target_color": {
+         "type": "integer",
+         "description": "Only change this column of a color matrix, requires 'color'",
+         "minimum": 0,
+         "maximum": 9
+        },
+        "enabled": {
+         "type": "boolean",
+         "description": "Activates or deactivates the parameter or the override by a layer"
+        },
+        "pinned": {
+         "type": "boolean",
+         "description": "Pins a relative radiation strength so that it is kept when other strengths change"
+        },
+        "location": {
+         "type": "integer",
+         "description": "Location number from list_locations: 0 = base parameters (default), higher numbers = layers and radiation sources",
+         "minimum": 0
+        }
+       },
+       "required": [
+        "path"
+       ]
+      },
+      "minItems": 1
+     }
+    },
+    "required": [
+     "changes"
+    ]
+   }
+  },
+  {
+   "name": "enable_expert_settings",
+   "description": "Activates or deactivates a group of expert settings. Groups with expert settings: 'Object color transition rules'.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "group": {
+      "type": "string",
+      "description": "Name of the parameter group"
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "true to activate, false to deactivate"
+     }
+    },
+    "required": [
+     "group",
+     "enabled"
+    ]
+   }
+  },
+  {
+   "name": "reset_parameters",
+   "description": "Resets the simulation parameters to their reference values, i.e. the values that the revert buttons in ALIEN restore. These are usually the values when the simulation or the parameter file was loaded.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "group": {
+      "type": "string",
+      "description": "Only reset this parameter group at all locations. Default: all parameters"
+     }
+    }
+   }
+  },
+  {
+   "name": "list_locations",
+   "description": "Lists the locations of the simulation parameters: the base parameters (location 0), the layers and the radiation sources. Layers override the base parameters in an area and can exert force fields. Radiation sources emit the energy particles that cells radiate. The location numbers are used by the other parameter tools.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "add_layer",
+   "description": "Adds a layer with default values. Adjust it afterwards with set_parameters, e.g. 'Location.Position (x,y)', 'Shape.Shape' or 'Force field.Field type'. The locations behind the new one are renumbered.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "after_location": {
+      "type": "integer",
+      "description": "The new layer is inserted behind this location. Default: at the end",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "add_radiation_source",
+   "description": "Adds a radiation source with default values. Adjust it afterwards with set_parameters, e.g. 'Location.Position (x,y)', 'Shape.Shape' or 'General.Relative strength'. The locations behind the new one are renumbered.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "after_location": {
+      "type": "integer",
+      "description": "The new radiation source is inserted behind this location. Default: at the end",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "clone_location",
+   "description": "Duplicates a layer or radiation source. The copy is inserted directly behind it and the locations behind it are renumbered.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "integer",
+      "description": "Location number of the layer or radiation source",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "location"
+    ]
+   }
+  },
+  {
+   "name": "delete_location",
+   "description": "Deletes a layer or radiation source. The locations behind it are renumbered.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "integer",
+      "description": "Location number of the layer or radiation source",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "location"
+    ]
+   }
+  },
+  {
+   "name": "move_location",
+   "description": "Moves a layer or radiation source one position up or down in the order. Later layers take precedence over earlier ones.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "integer",
+      "description": "Location number of the layer or radiation source",
+      "minimum": 1
+     },
+     "direction": {
+      "type": "string",
+      "description": "Direction of the move",
+      "enum": [
+       "up",
+       "down"
+      ]
+     }
+    },
+    "required": [
+     "location",
+     "direction"
+    ]
+   }
+  },
+  {
+   "name": "load_parameters",
+   "description": "Loads simulation parameters from a settings file (*.settings.json) including layers and radiation sources. They also become the new reference values.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the file"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "save_parameters",
+   "description": "Saves the simulation parameters including layers and radiation sources to a settings file (*.settings.json).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string",
+      "description": "Absolute path of the file, must end with .settings.json"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "Overwrite an existing file. Default: false"
+     }
+    },
+    "required": [
+     "file_path"
+    ]
+   }
+  },
+  {
+   "name": "read_documentation",
+   "description": "Reads the documentation of ALIEN. It explains in detail how creatures live, the cell types, genomes, neural networks, energy and all simulation parameters. Without a chapter, the table of contents is returned. With a chapter, its text is returned in Markdown. A link to another chapter such as 'energy.md#the-external-energy-pool' refers to the chapter 'energy.md'.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "chapter": {
+      "type": "string",
+      "description": "File name of the chapter from the table of contents, e.g. 'cell-types.md'"
+     }
+    }
+   }
+  }
+ ]
+}

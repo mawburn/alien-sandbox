@@ -1,0 +1,28 @@
+{
+ "world_width": 6800,
+ "world_height": 5280,
+ "running": true,
+ "time_step": 42448166,
+ "visible_area": {
+  "center_x": 4105.5386,
+  "center_y": 747.82556,
+  "width": 3067.5437,
+  "height": 2428.3232
+ },
+ "selection": {
+  "objects": 0,
+  "energy_particles": 0
+ },
+ "colors_by_index": [
+  "#3d7bff",
+  "#b520ff",
+  "#ff20b5",
+  "#ff2020",
+  "#ff1493",
+  "#7b2cbf",
+  "#90ff20",
+  "#20ff20",
+  "#20ffb5",
+  "#8f887c"
+ ]
+}

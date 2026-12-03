@@ -1,0 +1,62 @@
+{
+ "time_step": 42448146,
+ "solid_objects": 101788,
+ "fluid_objects": 0,
+ "free_cells": 0,
+ "cells": 59014,
+ "energy_particles": 81705,
+ "total_energy": 14725461.260179406,
+ "lineages": 705,
+ "largest_lineages": [
+  {
+   "lineage_id": 463922,
+   "creatures": 3385,
+   "genomes": 2009,
+   "average_cells_per_creature": 1,
+   "average_generation": 2491.2221565731165,
+   "average_genome_nodes": 1,
+   "created_creatures": 615935,
+   "representative_cell_id": "18594236437"
+  },
+  {
+   "lineage_id": 397082,
+   "creatures": 2496,
+   "genomes": 1489,
+   "average_cells_per_creature": 1,
+   "average_generation": 2468.1241987179487,
+   "average_genome_nodes": 1,
+   "created_creatures": 1429081,
+   "representative_cell_id": "18594800327"
+  },
+  {
+   "lineage_id": 550591,
+   "creatures": 2348,
+   "genomes": 1218,
+   "average_cells_per_creature": 1,
+   "average_generation": 2820.6256388415673,
+   "average_genome_nodes": 1,
+   "created_creatures": 5021,
+   "representative_cell_id": "18594759536"
+  },
+  {
+   "lineage_id": 494650,
+   "creatures": 1804,
+   "genomes": 914,
+   "average_cells_per_creature": 4.214523281596453,
+   "average_generation": 1614.5526607538802,
+   "average_genome_nodes": 5.963894967177243,
+   "created_creatures": 230309,
+   "representative_cell_id": "18594900905"
+  },
+  {
+   "lineage_id": 354485,
+   "creatures": 1697,
+   "genomes": 863,
+   "average_cells_per_creature": 4.365350618738951,
+   "average_generation": 1527.321744254567,
+   "average_genome_nodes": 6,
+   "created_creatures": 751691,
+   "representative_cell_id": "18592501533"
+  }
+ ]
+}

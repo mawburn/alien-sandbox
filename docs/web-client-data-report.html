@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALIEN Data Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field report from the lab: plain, exact, no hype.
+   IDEA: a scientific plate: one big labelled diagram of the data path, then a specimen catalogue.
+   PICTURE: the pipe from ALIEN's GPU to a browser, with the one wall that must never come down.
+   COLOUR and TYPE: white / ink, carmine for danger and gaps, prussian for what flows. Literata.
+   LAYOUT: finding + diagram first, then catalogue table, limits, shipping options, payload, decisions. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mut:light-dark(#5a6070,#9aa1b2);
+ --line:light-dark(#dfe2e8,#262b35);--soft:light-dark(#f4f6f9,#161a21);
+ --red:light-dark(#c1121f,#ff5a64);--blue:light-dark(#0b4f8a,#6fb0ee);--green:light-dark(#1f7a4a,#5cc98d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.06;margin:0 0 16px;font-weight:700;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(25px,3vw,32px);line-height:1.1;margin:0 0 14px;font-weight:600;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 14px}
+.lede{font-size:18.5px;color:var(--mut)}
+.mut{color:var(--mut)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:4px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:18px;padding:10px max(5vw,16px);white-space:nowrap;font-size:14.5px}
+nav a{color:var(--blue);text-decoration:none;flex:none}nav a:hover{text-decoration:underline}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0 8px}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:600;font-variant-numeric:tabular-nums}
+.figs span{font-size:13.5px;color:var(--mut)}
+.fig{position:relative;min-height:400px;margin:18px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13.5px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:99px;white-space:nowrap;font-family:"JetBrains Mono",monospace}
+.used{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.new{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.no{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.card{border:1px solid var(--line);padding:18px;border-radius:6px;background:var(--bg)}
+.card.pick{border:2px solid var(--blue)}
+.card ul{padding-left:18px;margin:8px 0 0}.card li{margin:3px 0}
+.soft{background:var(--soft)}
+pre{overflow-x:auto;background:var(--soft);border:1px solid var(--line);padding:16px;border-radius:6px;font-size:13.5px;line-height:1.5;margin:0}
+.copy{font:600 14px Literata,serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;margin-bottom:10px}
+.copy:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0;max-width:72ch}
+.warn{border-left:3px solid var(--red);padding:4px 0 4px 16px;margin:18px 0}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:60px}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}.fig{min-height:520px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="scroll"><a href="#path">Data path</a><a href="#catalog">What we can read</a><a href="#limits">What we can't</a><a href="#cost">Costs and side effects</a><a href="#ship">Shipping options</a><a href="#payload">Payload</a><a href="#build">Build steps</a><a href="#decide">Decisions</a></div></nav>
+
+<section class="band" id="path"><div class="wrap">
+<p class="mut mono">Stone Pond · ALIEN MCP at 127.0.0.1:8765 · read live on 3 Dec 2026</p>
+<h1>Almost everything a web client needs is readable, but only a local collector should read it</h1>
+<p class="lede">ALIEN's MCP server gives us population counts, family genetics, the moving weather sources, any picture of the world and cell-level detail. It runs on localhost only and also carries tools that delete, load and rewrite the world. So the browser never talks to it: a collector on this PC polls it, works out the derived numbers and ships a read-only snapshot out. Our dashboard server already is that collector.</p>
+<div class="figs">
+ <div><b>58,696</b><span>living cells at the probe</span></div>
+ <div><b>716</b><span>lineages (families)</span></div>
+ <div><b>421</b><span>time steps per second</span></div>
+ <div><b>12</b><span>read tools worth polling</span></div>
+</div>
+<div class="fig" id="pipe"><svg id="pipeSvg" role="img" aria-label="Data path: ALIEN to MCP to collector to snapshot to web client"></svg></div>
+<p class="mut" style="font-size:14px">The red wall is the rule: port 8765 stays on 127.0.0.1. Everything to its right is plain files or read-only GET requests.</p>
+</div></section>
+
+<section class="band soft" id="catalog"><div class="wrap">
+<h2>What we can read from ALIEN</h2>
+<p>Every read tool the MCP server offers, what comes back, what a call costs and whether the dashboard already uses it. Field names are the real ones from today's probe.</p>
+<table class="stack"><thead><tr><th>Tool</th><th>What comes back</th><th>Cost</th><th>Cadence</th><th>Today</th></tr></thead><tbody id="cat"></tbody></table>
+<h3 style="margin-top:26px">Worked out by the collector (no extra ALIEN calls)</h3>
+<table class="stack"><thead><tr><th>Derived data</th><th>Built from</th><th>Today</th></tr></thead><tbody id="der"></tbody></table>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>What we can't get, and the stand-ins</h2>
+<table class="stack"><thead><tr><th>Wanted</th><th>Why not</th><th>Best stand-in</th></tr></thead><tbody id="lim"></tbody></table>
+</div></section>
+
+<section class="band soft" id="cost"><div class="wrap">
+<h2>Costs and side effects of reading</h2>
+<div class="grid3" id="costs"></div>
+<div class="warn"><b>Never expose port 8765.</b> The same server that answers <code>get_statistics</code> also answers <code>delete_selection</code>, <code>load_simulation</code>, <code>set_parameters</code> and <code>resize_world</code>, with no login. A tunnel or port-forward to it would hand the world to anyone who finds the URL.</div>
+</div></section>
+
+<section class="band" id="ship"><div class="wrap">
+<h2>Three ways to ship it to a web client</h2>
+<p>All three keep the collector on this PC. They differ in what leaves the machine and how live the far end is.</p>
+<div class="grid3" id="opts"></div>
+</div></section>
+
+<section class="band soft" id="payload"><div class="wrap">
+<h2>Proposed payload</h2>
+<p>Split by how often it changes, so the web client re-downloads only what moved. Today <code>/api/state</code> is 129 KB and the world picture 139 KB; trimming the bite list to counts plus the last 50 positions gets the live file near 15 KB.</p>
+<table class="stack" style="margin-bottom:18px"><thead><tr><th>File</th><th>Refresh</th><th>Size</th><th>Contents</th></tr></thead><tbody id="files"></tbody></table>
+<button class="copy" id="cp" type="button">Copy example live.json</button>
+<pre id="json"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build steps for option B</h2>
+<ol class="steps">
+<li>Add <code>/api/snapshot</code> to <code>tools/dashboard/server.py</code>: the files above, built from the state it already keeps. No new ALIEN calls except <code>list_locations</code> every 15 s.</li>
+<li>Add a <code>publisher</code> thread: every 10 s write <code>live.json</code>, every 30 s <code>world.jpg</code>, every 5 min <code>families.json</code>, and upload what changed. Atomic upload (write temp, rename) so a reader never sees half a file.</li>
+<li>Roll <code>history.csv</code> into one file per day (<code>history/2026-12-03.json</code>). Closed days never change, so they cache forever; only today's file is re-sent.</li>
+<li>Add a <code>status</code> field: <code>live</code>, <code>alien_offline</code> or <code>collector_offline</code> (the web client sees an old <code>t</code>). The page shows the last good data with its age instead of going blank.</li>
+<li>Point the current <code>index.html</code> at the static files instead of <code>/api/*</code>. Its charts keep working; only the URLs change.</li>
+<li>Pick the host (decision below) and put the upload key in an untracked <code>.env</code>, never in the repo.</li>
+</ol>
+</div></section>
+
+<section class="band soft" id="decide"><div class="wrap">
+<h2>Decisions that are yours</h2>
+<table class="stack"><thead><tr><th>Question</th><th>Why it matters</th><th>My default</th></tr></thead><tbody id="dec"></tbody></table>
+<p class="mut" style="margin-top:18px;font-size:14px">Probe values were read at time step 42,353,972. Sizes measured from the running dashboard on 3 Dec 2026. Scan timings come from the dashboard's own logs (the last bite scan took 285 s for 10,590 attacker cells).</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag=t=>t==='used'?'<span class="tag used">in dashboard</span>':t==='part'?'<span class="tag used">partly</span>':t==='new'?'<span class="tag new">not yet used</span>':'<span class="tag no">skip</span>';
+const cat=[
+['get_statistics','Time step, cells, energy particles, solid/fluid objects, total energy, lineage count, and the top N families (≤100) with creatures, genomes, average cells, average generation, genome size, <b>created_creatures</b> (ever born) and a representative cell id.','1 call, instant','every 10 s','used'],
+['get_time_info','TPS, real elapsed time (<code>01:00:09:27</code>), running, speed limit, undoable steps, flashback exists.','1 call, instant','every 10 s','part'],
+['get_simulation_info','World size (6800 × 5280), running, the area ALIEN\'s own camera shows, selection size, colour palette.','1 call, instant','on start, then 5 min','new'],
+['list_locations','Every radiation source and force layer: name, position, velocity, strength or opacity, pinned. 29 today, including the moving Drifter and Pebble.','1 call, instant','every 15 s','new'],
+['get_parameters','Any parameter group at any location, with values and valid ranges (radiation strength, mutation rates, attacker strength…).','1 call per group','on change, ~5 min','part'],
+['summarize_genomes','Counts of creatures, genomes and lineages matching any filter (diet via cell types and sensor colours, cell colour, area, lineage, generation, size), node-type and colour histograms, stats of any genome field. Reply is text, parsed by regex.','~0.35 s per call','60 s to 5 min','used'],
+['get_genome','Full genome JSON of one creature: genes, nodes, cell types, neural wiring, mutation rates.','1 call per creature','5 min per variant','used'],
+['find_objects','Up to 500 nearest objects in a radius ≤ 200: id, position, kind, energy, colour; cells also give creature id and cell type.','fast, but a world needs thousands','scans only','used'],
+['inspect_objects','Up to 20 ids: velocity, usable energy, age, cell type, signals, neural net, creature (generation, lineage, ancestor, accumulated mutations, size). Missing ids come back in not_found_ids.','batches of 20','scans only','used'],
+['take_screenshot','JPEG or PNG up to 2048 px of any area at any zoom, drawn the way ALIEN draws it.','~140 KB at 1024 px','30 s whole world; zooms on request','used'],
+['read_documentation, get_json_format','ALIEN\'s own docs and JSON formats.','static','once','new'],
+['list_network_resources','ALIEN\'s online browser of shared worlds and genomes.','network','—','skip']];
+document.getElementById('cat').innerHTML=cat.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${tag(r[4])}</td></tr>`).join('');
+const der=[
+['Diet counts (plants, herbivores, omnivores, carnivores, eyeless, seeded colours)','9 summarize_genomes calls a minute','used'],
+['Hunting-zone grid (8 × 6 regions)','≤96 summarize_genomes calls every 5 min','used'],
+['Bites caught in the act, victim family and place','attacker signal channel #2, find + inspect scans every 3 min','used'],
+['Energy split plants vs animals, per family','full-world find scan every 10 min','used'],
+['Predator pressure, carnivore emergence','bites.json, zones.json, history.csv','used'],
+['Booms, collapses, extinctions','top-10 families + watched families','used'],
+['Births per hour per family','change in created_creatures between polls','new'],
+['Generations per hour per family','change in average_generation','new'],
+['Weather map overlay (where the food and currents are now)','list_locations positions and strengths','new']];
+document.getElementById('der').innerHTML=der.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${tag(r[2])}</td></tr>`).join('');
+const lim=[
+['Deaths, kills','No event log; cell event fields are unreliable. 95% of animal cells are gone within a real minute anyway, so a vanished victim proves nothing.','Bites caught in the act; collapses in family counts'],
+['Births as events','No event log.','Births per hour from created_creatures (top families only)'],
+['Push updates','MCP here is request–reply only; nothing subscribes.','Poll on fixed cadences; ship change-only files'],
+['Every cell, every few seconds','find_objects caps at 500 and radius 200, so a world dump is 3,000–4,000 requests and minutes long; creatures move ~60 units a real second, so it is stale before it ends.','Pictures for the look, counts for the numbers, scans every 10 min'],
+['Tracks of individual creatures','Ids are stable, but following many costs one inspect per 20 per tick.','Follow a handful of named creatures on request'],
+['Fluid','fluid_objects is 0 in this world.','—']];
+document.getElementById('lim').innerHTML=lim.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const costs=[
+['Console noise','Every request prints a line in ALIEN\'s console: about 2 lines every 10 s from the poller, plus bursts of thousands during bite and energy scans.'],
+['Selection gets replaced','find_objects selects its search area in ALIEN. If you are working in ALIEN while a scan runs, your selection moves. Scans clear it when done.'],
+['View flicker','take_screenshot with a centre and width renders that area and puts ALIEN\'s view back after. Fine for us; worth knowing if you watch ALIEN while the web client asks for zooms.'],
+['Simulation speed','Not measured. The heavy scans run thousands of calls back to back; if TPS dips during them, space them out before adding more readers.'],
+['One reader, many viewers','The collector asks ALIEN once no matter how many people open the web page. Any design where viewers trigger ALIEN calls (zooms, family shots) needs the caching server.py already has.'],
+['ALIEN restarts','The MCP session drops; every worker reconnects on its next try. Data gaps show as missing points, not zeros.']];
+document.getElementById('costs').innerHTML=costs.map(c=>`<div class="card"><h3>${c[0]}</h3><p style="margin:0">${c[1]}</p></div>`).join('');
+const opts=[
+['A. Tunnel the dashboard','Run a tunnel (Cloudflare Tunnel or Tailscale Funnel) to port 8770 only, with a login in front.',['Works today, almost no code','Zoom and family pictures stay on demand','Down whenever this PC sleeps','Every viewer reaches your PC; needs auth and rate limits'],false],
+['B. Push snapshots','A publisher thread uploads small JSON files and the latest picture to static hosting or object storage every 10–30 s.',['Nothing reaches your PC from outside','Handles any number of viewers for pennies','Last good data stays up when ALIEN is off','On-demand zooms become a fixed set of pictures'],true],
+['C. Live relay','The collector holds a WebSocket to a small cloud relay that fans updates out to browsers.',['Updates within a second','A server to run and pay for','Worth it only for a live “watch it happen” view'],false]];
+document.getElementById('opts').innerHTML=opts.map(o=>`<div class="card${o[3]?' pick':''}"><h3>${o[0]}${o[3]?' <span class="tag new">recommended</span>':''}</h3><p style="margin:0">${o[1]}</p><ul>${o[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const files=[
+['live.json','10 s','~15 KB','status, time, vitals, top families, sources, bite counts'],
+['world.jpg','30 s','~140 KB','whole-world picture'],
+['ecology.json','60 s','~10 KB','diet counts, zones, pressure, energy summary'],
+['families.json','5 min','~280 KB → gzip ~40 KB','family profiles, variants, palette'],
+['events.json','on new event','~400 KB → last 200 ~40 KB','booms, collapses, extinctions'],
+['history/&lt;day&gt;.json','today: 10 min; past days: never','~100 KB a day','10 s readings for charts']];
+document.getElementById('files').innerHTML=files.map(f=>`<tr><td><code>${f[0]}</code></td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join('');
+const sample={schema:1,status:'live',t:1796334700,time_step:42353972,real_time:'01:00:09:27',tps:421.1,
+ world:{w:6800,h:5280},vitals:{cells:58696,energy_particles:87178,total_energy:14725096,lineages:716,solid_objects:101788},
+ families:[{id:463922,creatures:2955,genomes:1781,avg_generation:2495.3,ever_born:603990,births_per_h:null}],
+ sources:[{name:'Drifter',kind:'radiation_source',x:5871.4,y:476.1,vx:-0.0147,vy:-0.0071,strength:0.1175},{name:'Pebble',kind:'radiation_source',x:3431.7,y:1240.8,vx:-0.0125,vy:-0.0161,strength:0.0587}],
+ bites:{scan_t:1796334487,attackers:10590,landed:33,on_plants:20,on_animals:7,recent:[{x:836,y:2845,family:354485}]},
+ images:{world:'world.jpg?t=1796334690'}};
+const js=JSON.stringify(sample,null,2);document.getElementById('json').textContent=js;
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(js);e.target.textContent='Copied'}catch{e.target.textContent='Copy blocked, select the text'}});
+const dec=[
+['Where does the web client live?','Sets the upload code in step 6.','Any static host with an upload API; I can wire whichever you already use'],
+['Who can open it?','Public means no login but also no on-demand calls back to your PC.','Private link first, public later'],
+['How live?','10 s is the poller\'s pace today; faster means option C.','10 s numbers, 30 s picture'],
+['Keep zoom and family shots?','They need ALIEN on request, so only option A keeps them live.','Pre-render the top 10 families every 5 min'],
+['Replace or keep the local dashboard?','Both can read the same files.','Keep it; the web client is a second reader']];
+document.getElementById('dec').innerHTML=dec.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const s=document.getElementById('pipeSvg');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,narrow=W<620;
+ const nodes=[['ALIEN','GPU simulation'],['MCP :8765','localhost · read + write'],['Collector','server.py · polls, derives, stores'],['Snapshot','JSON files + JPEG'],['Web client','any browser']];
+ const n=nodes.length;let out='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--blue)"/></marker></defs>';
+ const pos=[];
+ if(!narrow){const bw=Math.min(170,(W-40)/n-24),bh=86,gap=(W-n*bw)/(n+1),y=H/2-bh/2-10;
+  for(let i=0;i<n;i++)pos.push({x:gap+i*(bw+gap),y,w:bw,h:bh});
+  const wx=(pos[1].x+pos[1].w+pos[2].x)/2;
+  out+=`<line x1="${wx}" y1="${y-48}" x2="${wx}" y2="${y+bh+48}" stroke="var(--red)" stroke-width="4"/><text x="${wx}" y="${y-58}" text-anchor="middle" fill="var(--red)" font-size="13" font-weight="600">never exposed past here</text>`;
+  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];out+=`<line x1="${a.x+a.w+4}" y1="${a.y+a.h/2}" x2="${b.x-6}" y2="${b.y+b.h/2}" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>`}
+  const lab=['JSON-RPC','poll 10 s – 10 min','upload','GET'];
+  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];out+=`<text x="${(a.x+a.w+b.x)/2}" y="${a.y+a.h+30}" text-anchor="middle" fill="var(--mut)" font-size="12.5">${lab[i]}</text>`}
+ }else{const bw=W-60,bh=60,gap=(H-n*bh)/(n+1);
+  for(let i=0;i<n;i++)pos.push({x:30,y:gap+i*(bh+gap),w:bw,h:bh});
+  const wy=(pos[1].y+pos[1].h+pos[2].y)/2;
+  out+=`<line x1="10" y1="${wy}" x2="${W-10}" y2="${wy}" stroke="var(--red)" stroke-width="4"/>`;
+  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];out+=`<line x1="${W/2}" y1="${a.y+a.h+3}" x2="${W/2}" y2="${b.y-5}" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)"/>`}}
+ pos.forEach((p,i)=>{const hot=i<2;out+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="var(--bg)" stroke="${hot?'var(--red)':'var(--blue)'}" stroke-width="1.6"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2-4}" text-anchor="middle" fill="var(--ink)" font-size="${narrow?15:16}" font-weight="600">${nodes[i][0]}</text><text x="${p.x+p.w/2}" y="${p.y+p.h/2+16}" text-anchor="middle" fill="var(--mut)" font-size="12">${narrow||p.w>150?nodes[i][1]:nodes[i][1].split(' · ')[0]}</text>`});
+ s.innerHTML=out};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

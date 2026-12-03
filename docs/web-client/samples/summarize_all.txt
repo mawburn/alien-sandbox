@@ -1,0 +1,7 @@
+30,868 creatures with 17,491 genomes in 709 lineages match the filter in the whole world. Each genome counts once in the following statistics.
+Largest lineages: 463922 (3,378 creatures), 397082 (2,501 creatures), 550591 (2,367 creatures), 494650 (1,803 creatures), 354485 (1,696 creatures)
+Genes per genome: 1 to 2, mean 1.005
+Nodes per genome: 1 to 19, mean 2.252
+Nodes per cell type: digestor 22,663, attacker 7,940, sensor 4,376, muscle 3,716, void 172, communicator 85, base 69, injector 68, reconnector 60, generator 54, depot 53, defender 51, detonator 48, memory 42
+Nodes per color: color 5: 25,425, color 7: 13,972
+Cells of example creatures with different genomes, e.g. for get_genome: 18580279857, 18569394138, 18592238122, 18585133044, 18590008594
