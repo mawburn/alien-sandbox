@@ -238,6 +238,24 @@
   .zlist button { grid-row: 1 / 3; grid-column: 2; background: rgba(92, 224, 207, .08); color: #cdf7f0; border: 1px solid rgba(92, 224, 207, .35); border-radius: 99px;
     padding: 5px 12px; font: 500 11.5px var(--mono); cursor: pointer; }
   .zlist button:hover { background: rgba(92, 224, 207, .18); }
+  .en-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; margin-top: 18px; }
+  @media (max-width: 1000px) { .en-wrap { grid-template-columns: 1fr; } }
+  .en-cmp { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0 14px; align-items: baseline; margin-top: 10px; }
+  .en-cmp > div { padding: 7px 0; border-top: 1px solid var(--line); }
+  .en-cmp .hd { border-top: 0; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .en-cmp .hd i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .en-cmp .lb { color: var(--muted); font-size: 12px; }
+  .en-cmp .v { font: 400 22px/1.1 var(--serif); }
+  .en-cmp .v small { font: 11px var(--mono); color: var(--faint); margin-left: 4px; }
+  .enshare { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 12px 0 4px; }
+  .enhist { width: 100%; height: 130px; display: block; margin-top: 8px; }
+  .enhist text { fill: var(--faint); font: 10px var(--mono); }
+  .famfilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .famfilter button { background: rgba(255,255,255,.03); color: var(--muted); border: 1px solid var(--line-2); border-radius: 99px; padding: 4px 10px; font: 11px var(--mono); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .famfilter button i { width: 8px; height: 8px; border-radius: 2px; }
+  .famfilter button.on { color: var(--text); border-color: rgba(92, 224, 207, .5); background: rgba(92, 224, 207, .1); }
+  .enfam li { grid-template-columns: 1fr auto; }
+  .enfam .dg { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 7px; }
   .bite-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; margin-top: 18px; }
   @media (max-width: 1000px) { .bite-wrap { grid-template-columns: 1fr; } }
   .bitebars { width: 100%; height: 120px; display: block; margin-top: 6px; }
@@ -412,6 +430,28 @@
   <div class="diet-row" id="diet-tiles"></div>
   <div class="bar" id="diet-bar"></div>
   <div class="charts" id="diet-charts"></div>
+  <div class="en-wrap" id="energy">
+    <div class="panel">
+      <h3>Energy: plants vs animals</h3>
+      <div id="en-cmp" class="en-cmp"><div class="q" style="color:var(--faint);font:11px var(--mono);grid-column:1/-1;border:0">First reading comes about 10 minutes after the dashboard starts (the scan takes about 4 minutes).</div></div>
+      <div class="enshare" id="en-share"></div>
+      <div class="q" style="color:var(--faint);font:11px var(--mono)" id="en-sharecap"></div>
+      <svg class="enhist" id="en-hist" role="img" aria-label="How energy per cell is spread, plants vs animals"></svg>
+    </div>
+    <div class="panel">
+      <h3>Animal families by energy</h3>
+      <div class="famfilter" id="en-filter"></div>
+      <ul class="zlist enfam" id="en-fams"><li class="q">Waiting for the first energy scan…</li></ul>
+    </div>
+  </div>
+  <details><summary>How energy is read</summary>
+    <p>Every 10 minutes the dashboard reads the energy of every cell in the world (about 45,000) and splits them into plants and animals (creatures with
+    biting cells). <b>Energy per cell</b> is the cell's usable energy; a new cell starts with 100. Animals spend anything above that on growing and making
+    offspring, so a healthy animal cell sits right at 100; plants soak energy out of the water and sit a bit above. <b>Starving</b> means under 50,
+    <b>well fed</b> over 150.</p>
+    <p><b>Families</b>: every animal's sensors are read to find its family (lineage, the number after #) and what it hunts for, so each family shows its diet:
+    carnivores hunt only animals, which is what keeps herbivores in check and the plants green. A family is labelled by the diet most of its members have.</p>
+  </details>
   <details><summary>How this is worked out</summary>
     <p>ALIEN doesn't label diets, so this is read from each creature's genome. Plants are colour 7, so a sensor set to colour 7 only
     is looking for plants, and one set to any other colour is looking for animals. Biting cells attack whatever they touch, so a
@@ -1083,6 +1123,54 @@ function drawZones(z) {
   document.getElementById("zone-upd").textContent = `Zones counted ${new Date(z.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, every 5 min.`;
 }
 
+/* ---------- energy: plants vs animals, and animal families ---------- */
+const DIET_C = { herbivore: "--s1", omnivore: "--s2", carnivore: "--s3", blind: "--s4" };
+const DIET_N = { herbivore: "Herbivores", omnivore: "Omnivores", carnivore: "Carnivores", blind: "Eyeless biters" };
+let energyAt = null, enFilter = "all", enData = null;
+function drawEnergy(en) {
+  const L = en && en.latest;
+  if (!L || !L.plants || !L.animals) return;
+  if (en.t !== energyAt) {
+    energyAt = en.t; enData = L;
+    const p = L.plants, a = L.animals, pct = v => (100 * v).toFixed(1) + "%";
+    const row = (lb, pv, av) => `<div class="lb">${lb}</div><div class="v">${pv}</div><div class="v">${av}</div>`;
+    document.getElementById("en-cmp").innerHTML =
+      `<div class="hd"></div><div class="hd"><i style="background:var(--plant)"></i>Plants</div><div class="hd"><i style="background:var(--s2)"></i>Animals</div>` +
+      row("Energy per cell", fmt(p.cell_median), fmt(a.cell_median)) +
+      row("Energy per creature", fmt(p.creature_median) + `<small>${p.cells_per_creature} cells</small>`, fmt(a.creature_median) + `<small>${a.cells_per_creature} cells</small>`) +
+      row("Creatures", fmt(p.creatures), fmt(a.creatures)) +
+      row("Starving cells", pct(p.starving), pct(a.starving)) +
+      row("Well-fed cells", pct(p.well_fed), pct(a.well_fed));
+    const tot = p.energy + a.energy;
+    document.getElementById("en-share").innerHTML = `<i style="flex:${p.energy};background:var(--plant)"></i><i style="flex:${a.energy};background:var(--s2)"></i>`;
+    document.getElementById("en-sharecap").textContent = `Plants hold ${Math.round(100 * p.energy / tot)}% of living energy (${fmt(p.energy)}), animals ${Math.round(100 * a.energy / tot)}% (${fmt(a.energy)})` +
+      (L.world_energy ? ` · ${Math.round(100 * tot / L.world_energy)}% of all energy in the world is in living cells` : "") + ` · read ${clockS(en.t)}`;
+    // histogram of energy per cell
+    const svg = document.getElementById("en-hist"), W = svg.clientWidth || 420, H = 130, n = p.hist.length, bw = (W - 10) / n;
+    const max = Math.max(...p.hist, ...a.hist);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = p.hist.map((v, i) => {
+      const x = 5 + i * bw, hp = (H - 26) * v / max, ha = (H - 26) * a.hist[i] / max, w = Math.max(1, bw / 2 - 1.5), lab = i === n - 1 ? `${i * 10}+` : `${i * 10}–${i * 10 + 10}`;
+      return `<rect x="${x}" y="${H - 18 - hp}" width="${w}" height="${hp}" rx="1.5" fill="var(--plant)"><title>Plants, ${lab} energy: ${(100 * v).toFixed(1)}% of cells</title></rect>` +
+        `<rect x="${x + w + 1}" y="${H - 18 - ha}" width="${w}" height="${ha}" rx="1.5" fill="var(--s2)"><title>Animals, ${lab} energy: ${(100 * a.hist[i]).toFixed(1)}% of cells</title></rect>`;
+    }).join("") + [0, 50, 100, 150, 200, 250].map(v => `<text x="${5 + v / 10 * bw}" y="${H - 4}" text-anchor="${v ? "middle" : "start"}">${v}</text>`).join("") +
+      `<text x="${W - 4}" y="10" text-anchor="end">energy per cell →</text>`;
+  }
+  // families, filterable by diet
+  const fams = enData.families || [], bd = enData.animals_by_diet || {};
+  document.getElementById("en-filter").innerHTML = [["all", "All", null], ...["carnivore", "omnivore", "herbivore", "blind"].map(d => [d, DIET_N[d], DIET_C[d]])]
+    .map(([k, n, c]) => `<button data-k="${k}" class="${enFilter === k ? "on" : ""}">${c ? `<i style="background:var(${c})"></i>` : ""}${n}${k !== "all" ? ` · ${fmt(bd[k] || 0)}` : ""}</button>`).join("");
+  document.getElementById("en-filter").onclick = e => { const b = e.target.closest("button"); if (b) { enFilter = b.dataset.k; drawEnergy(en); } };
+  const list = fams.filter(f => enFilter === "all" || f.diet === enFilter).slice(0, 10), maxE = Math.max(1, ...list.map(f => f.energy));
+  document.getElementById("en-fams").innerHTML = list.length ? list.map(f => {
+    const mix = Object.entries(f.diets).sort((x, y) => y[1] - x[1]).map(([d, k]) => `${k} ${DIET_N[d].toLowerCase()}`).join(", ");
+    return `<li><div style="grid-column:1;grid-row:1"><div class="nm"><span class="dg" style="background:var(${DIET_C[f.diet]})"></span>${famName(f.name, f.id)}</div>
+      <div class="vic">${fmt(f.creatures)} creatures · ${fmt(f.creature_median)} energy each · ${mix}</div></div>
+      <div class="num" style="grid-column:2;grid-row:1/3;text-align:right"><b style="font:400 24px var(--serif)">${fmt(f.energy)}</b><div class="vic">energy</div></div>
+      <div class="trk" style="grid-row:2"><i style="width:${100 * f.energy / maxE}%;background:var(${DIET_C[f.diet]})"></i></div></li>`;
+  }).join("") : `<li class="q">${(bd[enFilter] || 0) === 0 ? `No ${DIET_N[enFilter]?.toLowerCase() || "animals"} anywhere in the world right now.` : `None of the 25 biggest families is mostly ${DIET_N[enFilter].toLowerCase()}; ${fmt(bd[enFilter])} are scattered across smaller ones.`}</li>`;
+}
+
 /* ---------- bites caught in the act ---------- */
 const famName = (n, id) => !n ? (id === "other" ? "Unknown family" : `Family #${id}`) : n.startsWith("Family #") ? n : `${n} #${id}`;
 let bitesAt = null;
@@ -1150,7 +1238,7 @@ async function refresh() {
     tween(document.getElementById("c-step"), s.latest?.time_step);
     document.getElementById("hud-step").innerHTML = `STEP ${fmt(s.latest?.time_step)}<br><span style="opacity:.6">${fmt(s.latest?.tps)} STEPS / S</span>`;
     document.getElementById("c-real").textContent = s.real_time ? s.real_time.split(".")[0] : "–";
-    dietTiles(s.diet); ratios(s); foodWeb(s.diet); drawZones(s.zones); drawBites(s.bites, s.bite_s);
+    dietTiles(s.diet); ratios(s); foodWeb(s.diet); drawZones(s.zones); drawBites(s.bites, s.bite_s); drawEnergy(s.energy);
     if (s.shot_at && s.shot_at !== lastShot) {
       lastShot = s.shot_at;
       showShot(s.shot_at);

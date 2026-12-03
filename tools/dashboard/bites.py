@@ -47,11 +47,11 @@ def collect_cells(alien, regions):
         while y < y2 + 50:
             x = x1 + 50
             while x < x2 + 50:
-                found, res = _find(alien, x, y, 50)
+                found, res = _find(alien, x, y, 71)
                 if found > 500:                       # too dense: four smaller squares
                     for dx in (-25, 25):
                         for dy in (-25, 25):
-                            take(_find(alien, x + dx, y + dy, 25)[1])
+                            take(_find(alien, x + dx, y + dy, 36)[1])
                 else:
                     take(res)
                 x += 100

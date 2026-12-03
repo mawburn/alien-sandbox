@@ -19,6 +19,9 @@ Bites: every BITE_S seconds bites.py reads every attacker cell near animals. Eac
 last bite stole, so the scan counts bites caught in the act, what was bitten (plant or animal, and which
 family) and where. See bites.py; it is about 1,500 short requests per scan.
 
+Energy: every ENERGY_S seconds energy.py reads the energy of every cell in the world and compares plants
+with animals (per cell, per creature, in total, and how it is spread). About 3,000-4,000 short requests.
+
 Zoom: /api/view.jpg?cx=..&cy=..&w=.. renders any part of the world on request (one picture per request).
 
 Usage: python server.py        then open http://localhost:8770
@@ -39,6 +42,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from alien_mcp import AlienMCP
 import profiles
 import bites as bites_mod
+import energy as energy_mod
 
 PORT = 8770
 POLL_S = 10
@@ -62,6 +66,8 @@ ZONE_S = 300
 ZONE_COLS, ZONE_ROWS = 8, 6
 ZONES_FILE = os.path.join(HERE, "zones.json")
 BITE_S = 180
+ENERGY_S = 600
+energy_log = energy_mod.Energy(os.path.join(HERE, "energy.json"))
 bite_log = bites_mod.Bites(os.path.join(HERE, "bites.json"))
 
 state = {"zones": None, "connected": False, "error": None, "latest": None, "diet": None, "lineages": [],
@@ -193,6 +199,23 @@ def bite_worker():
             alien = None
             print("bites failed:", repr(e)[:200], flush=True)
         time.sleep(BITE_S)
+
+
+def energy_worker():
+    alien = None
+    last = energy_log.data.get("t") or 0
+    time.sleep(max(90, ENERGY_S - (time.time() - last)))     # after the first bite scan
+    while True:
+        try:
+            if alien is None:
+                alien = AlienMCP()
+            with lock:
+                names = {p["id"]: p.get("name") for p in store.data.get("profiles", []) if p.get("name")}
+            energy_log.scan(alien, names)
+        except Exception as e:
+            alien = None
+            print("energy failed:", repr(e)[:200], flush=True)
+        time.sleep(ENERGY_S)
 
 
 view_lock = threading.Lock()
@@ -328,7 +351,8 @@ class Handler(BaseHTTPRequestHandler):
                 body["first_t"] = h[0]["t"] if h else None
                 body["readings"] = len(h)
             body["bites"] = bite_log.public()
-            body["poll_s"], body["diet_s"], body["bite_s"] = POLL_S, DIET_S, BITE_S
+            body["energy"] = energy_log.data
+            body["poll_s"], body["diet_s"], body["bite_s"], body["energy_s"] = POLL_S, DIET_S, BITE_S, ENERGY_S
             self.send(json.dumps(body).encode(), "application/json")
         elif url.path == "/api/history":
             r = parse_qs(url.query).get("range", ["21600"])[0]
@@ -373,6 +397,7 @@ def main():
     threading.Thread(target=poller, daemon=True).start()
     threading.Thread(target=zone_worker, daemon=True).start()
     threading.Thread(target=bite_worker, daemon=True).start()
+    threading.Thread(target=energy_worker, daemon=True).start()
     print(f"Dashboard on http://localhost:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
 
