@@ -16,3 +16,7 @@ tools/dashboard/zones.json
 tools/dashboard/bites.json
 *.tmp
 tools/dashboard/energy.json
+tools/dashboard/events.json
+
+# script output
+*.out

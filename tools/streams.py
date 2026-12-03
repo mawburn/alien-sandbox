@@ -35,7 +35,7 @@ STREAMS = [
 ]
 OLD = (" stream", " gyre ", "River ", "Corner ", "Whirl ")
 # circles the user had removed to free layer slots for the tornado jets
-DROP = {"Top stream 1", "Middle stream 5"}
+DROP = {"Top stream 1", "Middle stream 4", "Middle stream 5"}   # Middle 4 removed by the user 2026-12-03
 # circles placed by hand: name -> (position, angle). The user wanted the bottom stream's right end
 # raised up and tilted down-left, feeding into the stream like a side stream.
 OVERRIDE = {"Bottom stream 5": ((4450, 3500), -138)}
