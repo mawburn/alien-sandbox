@@ -8,6 +8,7 @@ worlds, weather, genomes and a live dashboard, driven through ALIEN's MCP server
 
 ```
 worlds/
+  drifting_curl_pond/   versioned feeder layout and slow pulse driver
   stone_pond/            current world
     Stone_Pond_seeded.settings.json   live settings (weather, sources, parameters)
     Stone_Pond_seeded.sim             seeded world save
@@ -28,6 +29,8 @@ tools/                   scripts (see below)
 
 `.sim` files and `snapshots/` are gitignored because of their size, so only the
 settings, genomes and scripts are in git.
+
+See the [Drifting Curl Pond project](worlds/drifting_curl_pond/README.md) for setup and customization.
 
 ## Tools
 

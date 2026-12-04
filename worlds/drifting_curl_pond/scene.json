@@ -1,0 +1,71 @@
+{
+  "world_size": [4200, 3240],
+  "start_energy": 1000000,
+  "base": {
+    "Visualization.Background color": "#010204",
+    "Visualization.Glow": 0.8,
+    "Guided energy supply.Inflow for sources": [0, 0, 0, 0, 0, 0, 0, 85, 0, 0],
+    "Guided energy supply.Inflow for constructors": [0, 0, 0, 0, 0, 0, 0, 0, 0, 50],
+    "Guided energy supply.Backflow": 0.55,
+    "Radiation.Minimum split energy": 200
+  },
+  "sources": [
+    {
+      "name": "A - Steady directional feed",
+      "shape": "Rectangular",
+      "position": [500, 700],
+      "size": [480, 200],
+      "relative_strength": 0.65,
+      "angle": 106,
+      "light_color": "#6da8ff",
+      "light_brightness": 0.1,
+      "light_range": 130,
+      "show_center": true
+    },
+    {
+      "name": "B - Orange drifting curl",
+      "shape": "Rectangular",
+      "position": [2950, 2200],
+      "size": [190, 340],
+      "relative_strength": 0,
+      "angle": null,
+      "light_color": "#ff9d4f",
+      "light_brightness": 0,
+      "light_range": 50,
+      "show_center": false
+    },
+    {
+      "name": "D - Dark feeder",
+      "shape": "Circular",
+      "position": [1250, 1350],
+      "radius": 130,
+      "relative_strength": 0.15,
+      "angle": null,
+      "light_color": "#ffffff",
+      "light_brightness": 0,
+      "light_range": 150,
+      "show_center": true
+    }
+  ],
+  "pulse": {
+    "marker": "B - Orange drifting curl",
+    "period_steps": 600,
+    "particle_energy": 160,
+    "color": 7,
+    "points": [
+      [-94, 77, -0.09, 0.04],
+      [-69, 53, -0.08, 0.03],
+      [-44, 18, -0.06, 0.06],
+      [-57, -15, -0.04, 0.07],
+      [-39, -51, -0.01, 0.08],
+      [-2, -73, 0.03, 0.08],
+      [38, -68, 0.07, 0.06],
+      [65, -45, 0.08, 0.02],
+      [58, -14, 0.05, -0.05],
+      [30, -5, 0, 0],
+      [24, 48, -0.06, -0.08],
+      [58, 65, -0.04, -0.10],
+      [91, 91, -0.02, -0.12]
+    ]
+  }
+}
